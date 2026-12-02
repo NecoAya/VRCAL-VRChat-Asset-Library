@@ -1,6 +1,6 @@
-# VRChat本地素材管理器 1.4.2 · Windows x64
+# VRChat本地素材管理器 1.4.3 · Windows x64
 
-当前正式版 **1.4.2**，精简页面标题、素材卡片和操作区，并加入可选的自定义 AI 服务商。[本版说明](RELEASE_1.4.2.zh-CN.md) · [English](QUICK_START.en.md) · [日本語](QUICK_START.ja.md)
+当前正式版 **1.4.3**，QQ 交流群更新为 **274544033**。[本版说明](RELEASE_1.4.3.zh-CN.md) · [English](QUICK_START.en.md) · [日本語](QUICK_START.ja.md)
 
 **第一次使用，请先阅读[1.2.7 版零基础图文手册](BEGINNER_GUIDE.zh-CN.md)。** 本页作为功能与开发参考，保留详细行为、历史版本说明和源码运行方法。
 
@@ -8,7 +8,7 @@
 
 **1.4.0 的素材位置与下载功能。** 素材位置可多选、全选后批量取消登记。百度历史 ZIP 可勾选模型包与材质包，一起解压到新的素材目录并直接入库。自动解压和成功入库后回收原包默认关闭。[素材位置管理](SOURCE_LOCATIONS.zh-CN.md) · [下载与入库指南](DOWNLOADS.zh-CN.md) · [MA 菜单预览诊断说明](MA_MENU_PREVIEW_DIAGNOSTICS.zh-CN.md)
 
-下载 `VRC-Asset-Library-1.4.2-x64.exe` 可直接运行。目录版请完整解压 `VRC-Asset-Library-1.4.2-x64-Folder.zip`，再启动其中的 `VRC素材库.exe`，保留整个目录。单文件 EXE 可检查稳定版更新，目录版从发布页手动更新。`Source.zip` 和 GitHub 自动生成的 Source code 是开发源码，Guide／Offline ZIP 是文档。[1.4.2 发布与下载入口](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.2)
+下载 `VRC-Asset-Library-1.4.3-x64.exe` 可直接运行。目录版请完整解压 `VRC-Asset-Library-1.4.3-x64-Folder.zip`，再启动其中的 `VRC素材库.exe`，保留整个目录。单文件 EXE 可检查稳定版更新，目录版从发布页手动更新。`Source.zip` 和 GitHub 自动生成的 Source code 是开发源码，Guide／Offline ZIP 是文档。[1.4.3 发布与下载入口](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.3)
 
 百度 ZIP 合并解压：在百度页面的“下载记录”勾选同一素材的模型包、材质包，点击“解压所选并入库”；结果写入一个新素材目录，各 ZIP 使用独立子目录，不覆盖同名文件。完成后查看“解压记录”或素材库，无需全局扫描。原包默认保留；“下载完成后自动解压 ZIP 并入库”与“解压并入库成功后，将原 ZIP 移至回收站”两项首次均关闭。只支持 ZIP，不自动导入 Unity。
 
@@ -18,9 +18,9 @@ v1.2.7 手册附件：[PDF 手册](https://github.com/NecoAya/VRCAL-VRChat-Asset
 
 ## 正式版与测试版升级
 
-升级前备份整理资料，正常退出旧版，再运行 1.4.2。继续使用原资料库和人工标注。如果询问保存位置，请选择原 `VRChatAssetLibrary` 文件夹的上级目录。在「更新记录」核对当前运行版本。
+升级前备份整理资料，正常退出旧版，再运行 1.4.3。继续使用原资料库和人工标注。如果询问保存位置，请选择原 `VRChatAssetLibrary` 文件夹的上级目录。在「更新记录」核对当前运行版本。
 
-1.0.0 是首次正式发布，之前的 1.9.x、1.10.x 都是测试版。由于正式版重新编号，这些旧测试版需手动下载并启动 1.4.2。此后单文件正式版可检查稳定版更新，解压目录版继续手动更新。旧测试版的程序附件已撤下，源码历史保留。
+1.0.0 是首次正式发布，之前的 1.9.x、1.10.x 都是测试版。由于正式版重新编号，这些旧测试版需手动下载并启动 1.4.3。此后单文件正式版可检查稳定版更新，解压目录版继续手动更新。旧测试版的程序附件已撤下，源码历史保留。
 
 ## 使用自定义 AI 服务商
 
@@ -151,7 +151,7 @@ npm run dev
 npm run package
 ```
 
-本版源码打包输出 Windows x64 免安装程序 `VRC-Asset-Library-1.4.2-x64.exe`。先退出旧版窗口，再启动新版。应用自带运行时，使用者不需要安装 Node.js 或 Unity。源码安装阶段需要下载官方 Electron 运行时；环境使用代理时，请让下载工具使用对应代理。
+本版源码打包输出 Windows x64 免安装程序 `VRC-Asset-Library-1.4.3-x64.exe`。先退出旧版窗口，再启动新版。应用自带运行时，使用者不需要安装 Node.js 或 Unity。源码安装阶段需要下载官方 Electron 运行时；环境使用代理时，请让下载工具使用对应代理。
 
 ## 源文件保护
 
@@ -220,7 +220,7 @@ npm run package
 
 工程导入隔离验收：`scripts/ui-project-import-test.cjs` 使用合成资料库验证真实界面和复制；`scripts/native-project-import-test.cjs` 仅在显式提供 `VRC_NATIVE_TEST_UNITY` 后创建独立工程，验证实际 Unity 助手接收请求。后台模式无法点击原生确认窗口，因此不把该检查当作完整的交互导入验收。
 
-贡献者与社区 → 加群聊天：显示随程序保存的 QQ 群二维码，支持复制群号 1002563035。欢迎聊天、催更与反馈 Bug；无需联网加载二维码。
+贡献者与社区 → 加群聊天：显示随程序保存的 QQ 群二维码，支持复制群号 274544033。欢迎聊天、催更与反馈 Bug；无需联网加载二维码。
 
 ## 1.2.0 的工程与云端功能
 

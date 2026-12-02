@@ -924,7 +924,7 @@
 
 1. 点左侧“贡献者与社区”。
 2. 点“反馈问题”，在系统浏览器打开的问题页面描述情况；源码和参与方式可从同页查看。
-3. 想加入 QQ 群，点“加群聊天”，扫描显示的二维码，或点“复制群号”：**1002563035**。
+3. 想加入 QQ 群，点“加群聊天”，扫描显示的二维码，或点“复制群号”：**274544033**。
 4. 提供能看清按钮和状态的截图。导入问题注明源类型、目标 Unity 版本、是否启用 MA，以及文件导入和 MA 的各自状态；网盘问题注明当前目录和暂停／失败状态。
 
 **成功看到什么：**对方能按步骤理解在哪一步失败，判断问题属于读取、下载、导入还是资料库保存。
@@ -996,4 +996,4 @@
 
 截图由最终打包程序实际运行生成，未重绘界面，也未用截图拼造功能成功。演示文件仅用于展示目录、标签、候选和导入预览，不能用于改模。源码与演示文件的只读核对记录随本说明书提供。没有为拍摄执行真实下载、真实 Unity 导入、MA 场景装配或删除原素材。相关功能的“成功后看到什么”说明用于你操作后核对，不能代替你自己的结果检查。
 
-应用源码、正式发布与反馈入口：[GitHub 项目](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library)、[正式发布](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases)、[提交反馈](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/issues/new/choose)。社区 QQ 群：1002563035。
+应用源码、正式发布与反馈入口：[GitHub 项目](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library)、[正式发布](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases)、[提交反馈](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/issues/new/choose)。社区 QQ 群：274544033。

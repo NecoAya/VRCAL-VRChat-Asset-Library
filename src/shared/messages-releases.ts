@@ -1,4 +1,6 @@
 export const RELEASE_MESSAGES: Record<string, readonly [string,string]> = {
+ '更新 QQ 交流群':['Updated QQ community group','QQ コミュニティグループの更新'],
+ '在「贡献者与社区 → 加群聊天」可扫描新版二维码或复制群号 274544033。':['Open Contributors & community → Join the chat to scan the new QR code or copy group number 274544033.','「貢献者とコミュニティ → グループチャットに参加」で、新しい QR コードを読み取るかグループ番号 274544033 をコピーできます。'],
  '界面精简与自定义 AI 服务商':['Simpler interface and custom AI providers','画面の整理とカスタム AI プロバイダー'],
  '精简导航、素材卡片、匹配确认、工作台、下载和设置，合并重复说明与状态，保留主要操作、进度和错误提示。':['Streamline navigation, asset cards, match review, workbench, downloads and settings. Consolidate repeated text and status while keeping primary actions, progress and error messages.','ナビゲーション、素材カード、照合確認、作業台、ダウンロード、設定を整理しました。重複する説明や状態表示をまとめ、主な操作、進捗、エラー表示を残しています。'],
  'AI 设置支持自定义 OpenAI 兼容（Chat Completions）和 Anthropic Messages 服务商，可设置 HTTPS API 地址、模型 ID 和加密密钥。':['AI settings support custom OpenAI-compatible Chat Completions and Anthropic Messages providers with an HTTPS API address, model ID and encrypted key.','AI 設定で OpenAI 互換の Chat Completions と Anthropic Messages のカスタムプロバイダーを選び、HTTPS API のアドレス、モデル ID、暗号化して保存するキーを設定できます。'],

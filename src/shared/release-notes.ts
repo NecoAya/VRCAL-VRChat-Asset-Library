@@ -14,6 +14,9 @@ export interface ReleaseNote {
 // neither semver sorting nor this list determines the running/latest version.
 // This is bundled documentation and never requires a GitHub request.
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {version:'1.4.3',date:'2026-12-03',channel:'stable',title:'更新 QQ 交流群',sections:[
+    {kind:'improved',items:['在「贡献者与社区 → 加群聊天」可扫描新版二维码或复制群号 274544033。']},
+  ]},
   {version:'1.4.2',date:'2026-11-26',channel:'stable',title:'界面精简与自定义 AI 服务商',sections:[
     {kind:'improved',items:['精简导航、素材卡片、匹配确认、工作台、下载和设置，合并重复说明与状态，保留主要操作、进度和错误提示。']},
     {kind:'added',items:['AI 设置支持自定义 OpenAI 兼容（Chat Completions）和 Anthropic Messages 服务商，可设置 HTTPS API 地址、模型 ID 和加密密钥。']},

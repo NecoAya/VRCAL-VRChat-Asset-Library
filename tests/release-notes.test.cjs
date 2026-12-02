@@ -29,7 +29,7 @@ test('history separates public previews, unpublished trials and stable releases 
   assert(previews.every(note=>note.channel==='preview'));
   assert(!filterReleaseNotes({channel:'local'}).some(note=>note.version===currentVersion));
   const stable = filterReleaseNotes({channel:'stable',language:'zh-CN'});
-  assert.deepEqual(stable.map(entry=>entry.version), ['1.4.2','1.4.1','1.4.0','1.3.0','1.2.9','1.2.8','1.2.7','1.2.6','1.2.5','1.2.4','1.2.3','1.2.2','1.2.1','1.2.0','1.1.1','1.1.0','1.0.0']);
+  assert.deepEqual(stable.map(entry=>entry.version), ['1.4.3','1.4.2','1.4.1','1.4.0','1.3.0','1.2.9','1.2.8','1.2.7','1.2.6','1.2.5','1.2.4','1.2.3','1.2.2','1.2.1','1.2.0','1.1.1','1.1.0','1.0.0']);
   assert(RELEASE_NOTES.every((entry,index)=>!index || entry.date <= RELEASE_NOTES[index-1].date));
   assert.equal(new Set(RELEASE_NOTES.map(entry=>entry.version)).size, RELEASE_NOTES.length);
 });
@@ -49,7 +49,7 @@ test('history search finds translated changes and combines version and channel f
   assert.equal(JSON.stringify(RELEASE_NOTES),before);
 });
 
-test('stable 1.4.2 and previously translated release history are available offline in English and Japanese', () => {
+test('the current stable release and previously translated release history are available offline in English and Japanese', () => {
   const {RELEASE_NOTES} = load('shared/release-notes.ts');
   const {translate} = load('shared/i18n.ts');
   // Archived 1.3.0 and preview entries were published with Chinese-only copy.

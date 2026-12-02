@@ -14,11 +14,11 @@
 
 [第三方组件、资源与参考来源](THIRD_PARTY_NOTICES.md) · [运行依赖许可全文索引](licenses/README.md)
 
-**当前正式版 1.4.2。** 精简导航、素材卡片、工作台、下载和设置，新增可选的 OpenAI 兼容和 Anthropic Messages 自定义 AI 服务商。[正式版说明](docs/RELEASE_1.4.2.zh-CN.md) · [English](docs/RELEASE_1.4.2.en.md) · [日本語](docs/RELEASE_1.4.2.ja.md)。
+**当前正式版 1.4.3。** QQ 交流群更新为 **274544033**。从「贡献者与社区 → 加群聊天」可扫描新二维码或复制群号。[正式版说明](docs/RELEASE_1.4.3.zh-CN.md) · [English](docs/RELEASE_1.4.3.en.md) · [日本語](docs/RELEASE_1.4.3.ja.md)。
 
 ## 下载与开始使用
 
-选择 `VRC-Asset-Library-1.4.2-x64.exe` 可直接运行。使用 `VRC-Asset-Library-1.4.2-x64-Folder.zip` 时先完整解压，再从解压目录启动 `VRC素材库.exe`。**单文件正式版通过内置更新检查最新稳定发布，解压目录版从发布页手动更新。** `Source.zip` 用于开发。[1.4.2 正式版发布与下载入口](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.2)
+选择 `VRC-Asset-Library-1.4.3-x64.exe` 可直接运行。使用 `VRC-Asset-Library-1.4.3-x64-Folder.zip` 时先完整解压，再从解压目录启动 `VRC素材库.exe`。**单文件正式版通过内置更新检查最新稳定发布，解压目录版从发布页手动更新。** `Source.zip` 用于开发。[1.4.3 正式版发布与下载入口](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.3)
 
 旧版官方附件继续停止提供。 版本记录、Git 历史及其原许可保留；GitHub 根据标签提供的历史 Source code 快照仍可访问。撤下下载不等于撤销旧版授权，详见 [许可变更说明](docs/LICENSING.md)。
 
@@ -146,7 +146,7 @@ npm run package
 
 ## 一起维护
 
-正式仓库首页与 main 由维护者控制，社区继续通过 Fork/PR 参与；维护者可直接提交自己的修改。应用左侧的“贡献者与社区”页面提供贡献者社交主页、源码与反馈入口。点击“加群聊天”查看 QQ 群二维码，或复制群号 **1002563035**，聊天、催更和反馈 Bug；二维码与署名离线也能查看。
+正式仓库首页与 main 由维护者控制，社区继续通过 Fork/PR 参与；维护者可直接提交自己的修改。应用左侧的“贡献者与社区”页面提供贡献者社交主页、源码与反馈入口。点击“加群聊天”查看 QQ 群二维码，或复制群号 **274544033**，聊天、催更和反馈 Bug；二维码与署名离线也能查看。
 
 - 使用问题、经验分享和方向讨论：[Discussions](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/discussions)。
 - 程序错误、匹配／分类错误和功能建议：[选择反馈模板](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/issues/new/choose)。

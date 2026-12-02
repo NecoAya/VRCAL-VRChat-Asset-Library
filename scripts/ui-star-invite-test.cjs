@@ -120,7 +120,7 @@ function report(ok,error){return{ok,error,phase,checks,renderErrors,screenshots,
  await wait(async()=>await page.locator('.contributor-avatar img').first().evaluate(image=>image.complete&&image.naturalWidth>0),'Bundled contributor portrait did not load');
  assert.equal(await page.locator('.contributors-page [class*="sponsor"],.contributors-page [data-sponsor-id]').count(),0);
  await page.locator('.community-qq-entry').click();await wait(async()=>await page.locator('.community-qq-qr').evaluate(image=>image.complete&&image.naturalWidth>0),'Bundled QQ QR code did not load');
- assert.equal(await page.locator('.community-qq-number strong').innerText(),'1002563035');await stage('community-source-link');await page.locator('.community-intro').getByRole('button',{name:/^源码仓库/}).click();await wait(async()=>(await external()).length===1,'Source code entry did not reach the intercepted OS boundary');
+ assert.equal(await page.locator('.community-qq-number strong').innerText(),'274544033');await stage('community-source-link');await page.locator('.community-intro').getByRole('button',{name:/^源码仓库/}).click();await wait(async()=>(await external()).length===1,'Source code entry did not reach the intercepted OS boundary');
  assert.deepEqual(await external(),[{url:projectUrl,stage:'community-source-link'}]);await audit();await capture('contributors-retained-without-sponsors');await close();
  pass('contributor-portrait-qq-and-source-entry-remain-without-sponsor-dom-preload-methods-ipc-handlers-or-network');
 

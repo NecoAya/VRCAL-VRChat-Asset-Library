@@ -1,14 +1,14 @@
-# VRC Asset Library 1.4.2
+# VRC Asset Library 1.4.3
 
-**Current stable release 1.4.2.** This version simplifies page headers, asset cards and action areas. Some controls and detailed feature guides appear in Chinese. [Release and downloads](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.2) · [Release notes](RELEASE_1.4.2.en.md)
+**Current stable release 1.4.3.** The QQ community group moved to **274544033**. Some controls and detailed feature guides appear in Chinese. [Release and downloads](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.3) · [Release notes](RELEASE_1.4.3.en.md)
 
-Choose `VRC-Asset-Library-1.4.2-x64.exe` to run the single-file app, or fully extract `VRC-Asset-Library-1.4.2-x64-Folder.zip` and launch `VRC素材库.exe` from the extracted folder. Keep all files in that folder. The single-file stable EXE can check for stable updates; the Folder ZIP edition requires a manual update from the release page. `Source.zip` and GitHub's Source code archives are for development; Guide/Offline ZIP files contain documentation. None of those archives is the application.
+Choose `VRC-Asset-Library-1.4.3-x64.exe` to run the single-file app, or fully extract `VRC-Asset-Library-1.4.3-x64-Folder.zip` and launch `VRC素材库.exe` from the extracted folder. Keep all files in that folder. The single-file stable EXE can check for stable updates; the Folder ZIP edition requires a manual update from the release page. `Source.zip` and GitHub's Source code archives are for development; Guide/Offline ZIP files contain documentation. None of those archives is the application.
 
-Before upgrading, back up your library records and close the older app. Keep your existing library; if asked for a location, select the parent of your existing `VRChatAssetLibrary` folder. Check the running version in **Update history**. Earlier 1.9.x and 1.10.x builds used higher test version numbers and require a manual upgrade to 1.4.2. Earlier public previews were manual downloads. Old test executables have been withdrawn; source history remains available.
+Before upgrading, back up your library records and close the older app. Keep your existing library; if asked for a location, select the parent of your existing `VRChatAssetLibrary` folder. Check the running version in **Update history**. Earlier 1.9.x and 1.10.x builds used higher test version numbers and require a manual upgrade to 1.4.3. Earlier public previews were manual downloads. Old test executables have been withdrawn; source history remains available.
 
 A local Windows x64 library for VRChat assets. Browsing and scanning are read-only. An explicit import writes to the selected Unity project. Confirmed deletion moves selected original assets to the Windows Recycle Bin.
 
-1. Close the older version and run the 1.4.2 app selected above. Existing users can keep their chosen library location. New users choose a data folder outside the source folders and outside drive C.
+1. Close the older version and run the 1.4.3 app selected above. Existing users can keep their chosen library location. New users choose a data folder outside the source folders and outside drive C.
 2. Choose **English** in the language selector. Select **X Light**, X Dark, NASA Punk or Swiss International in the theme selector. Choices are saved immediately. Asset names, authors, personal tags and notes remain in their original language.
 3. Open **Settings & backup** to add your main asset folder. Category subfolders are scanned recursively. Adding a parent replaces its registered children. Unity projects stay together.
 4. In **Settings & backup → 素材位置** (asset locations), select several path checkboxes or **全选** (select all), then **移除所选（N）** (remove selected registrations). **取消勾选** clears the selection; the individual **Remove** button remains available. Removal only unregisters locations: original files stay in place and annotations remain. Re-add the original paths to use them again. Removing all locations leaves an empty list; use **添加素材文件夹** to add your own. Keep library data and backups outside the scanned folders; move library data first if necessary. [Detailed location steps (Chinese)](SOURCE_LOCATIONS.zh-CN.md).
@@ -27,9 +27,9 @@ In **Settings & backup**, find **AI classification and error explanations** (AI 
 
 Enabled features send bounded text and the API credential to the address you entered. Changing the address or protocol requires re-entering the key and confirming the sending scope. [AI configuration and data scope (Chinese)](AI_BACKEND.md)
 
-## Experimental features in 1.4.2
+## Experimental features in 1.4.3
 
-The workbench, public plugin directory, static 3D combination preview, optional AI tools and link recognition remain available within their documented limits. A stable release number does not mean every experimental workflow has passed real-account or real-avatar acceptance. The preview does not reproduce Unity shaders, MA or physics and provides no automatic fitting or clipping repair. MA guidance does not establish that third-party exceptions are fixed. Xianyu reads loaded official account pages; it does not independently discover new deliveries after platform windows close. Web AI requires you to sign in and send the prompt yourself. [Release limits](RELEASE_1.4.2.en.md) · [3D guide (Chinese)](MODEL_PREVIEW.zh-CN.md) · [MA diagnostics (Chinese)](MA_MENU_PREVIEW_DIAGNOSTICS.zh-CN.md).
+The workbench, public plugin directory, static 3D combination preview, optional AI tools and link recognition remain available within their documented limits. A stable release number does not mean every experimental workflow has passed real-account or real-avatar acceptance. The preview does not reproduce Unity shaders, MA or physics and provides no automatic fitting or clipping repair. MA guidance does not establish that third-party exceptions are fixed. Xianyu reads loaded official account pages; it does not independently discover new deliveries after platform windows close. Web AI requires you to sign in and send the prompt yourself. [Release limits](RELEASE_1.4.3.en.md) · [3D guide (Chinese)](MODEL_PREVIEW.zh-CN.md) · [MA diagnostics (Chinese)](MA_MENU_PREVIEW_DIAGNOSTICS.zh-CN.md).
 
 Use Ctrl + mouse wheel to resize the interface. Source paths and folders can be opened from context menus. Backups include library records and artwork, but exclude login credentials and source files. Login sessions stay local and follow a library-location migration; expired or revoked logins may require signing in again.
 
@@ -53,7 +53,7 @@ Right-click a local material and choose **Import into project**, or open **Impor
 
 Import history survives restart and follows library migration. A successful import adds the material association without replacing existing notes or manual links. Project files and helpers are not included in ordinary library backups. If metadata saving is temporarily unavailable after copying, do not import again: the project receipt allows reconciliation. Missing shaders, SDKs and other Unity dependencies still need attention in Unity.
 
-In **Contributors & community**, choose **Join the chat** to view the bundled QQ group QR code or copy group number **1002563035**. Chat, request updates or report bugs. The QR code is available offline.
+In **Contributors & community**, choose **Join the chat** to view the bundled QQ group QR code or copy group number **274544033**. Chat, request updates or report bugs. The QR code is available offline.
 
 ## Historical changes in 1.2.0
 

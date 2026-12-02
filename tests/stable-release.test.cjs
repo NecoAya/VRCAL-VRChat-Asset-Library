@@ -9,11 +9,12 @@ function fixture(t){
  fs.writeFileSync(executable,Buffer.alloc(1024,1));t.after(()=>{const resolved=path.resolve(directory);assert(path.isAbsolute(resolved));assert.equal(path.dirname(resolved).toLowerCase(),tempRoot.toLowerCase());assert(path.basename(resolved).startsWith('vrc-stable-release-'));assert.equal(fs.lstatSync(resolved).isSymbolicLink(),false);assert.equal(fs.realpathSync(resolved).toLowerCase(),resolved.toLowerCase());fs.rmSync(resolved,{recursive:true,force:true})});return executable;
 }
 
-test('stable release check offers 1.4.2 to older stable releases and its preview, and marks 1.4.2 up to date',async t=>{
+test('stable release check offers the current release to older versions and marks it up to date when installed',async t=>{
  const {checkStableUpdate}=require('../scripts/check-stable-update.cjs'),executable=fixture(t);
- for(const [currentVersion,expectedStatus] of [['1.3.0','available'],['1.4.1','available'],['1.4.2-preview.1','available'],[require('../package.json').version,'up-to-date']]){
-  const report=await checkStableUpdate({currentVersion,expectedVersion:'1.4.2',expectedStatus,executable,request:async()=>Response.json(release())});
-  assert.equal(report.state.latestVersion,'1.4.2');assert.equal(report.state.releaseUrl,base+'/releases/tag/v1.4.2');assert.equal(report.noPayloadDownloaded,true);assert.equal(report.executableUnchanged,true);
+ const expectedVersion=require('../package.json').version;
+ for(const [currentVersion,expectedStatus] of [['1.3.0','available'],['1.4.2','available'],[expectedVersion+'-preview.1','available'],[expectedVersion,'up-to-date']]){
+  const report=await checkStableUpdate({currentVersion,expectedVersion,expectedStatus,executable,request:async()=>Response.json(release())});
+  assert.equal(report.state.latestVersion,expectedVersion);assert.equal(report.state.releaseUrl,base+'/releases/tag/v'+expectedVersion);assert.equal(report.noPayloadDownloaded,true);assert.equal(report.executableUnchanged,true);
  }
 });
 
