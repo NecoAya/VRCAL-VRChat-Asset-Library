@@ -20,12 +20,14 @@ test('history separates public previews, unpublished trials and stable releases 
   const {RELEASE_NOTES, filterReleaseNotes} = load('shared/release-notes.ts');
   const currentVersion = require('../package.json').version;
   assert.equal(RELEASE_NOTES[0].version, currentVersion);
-  assert.equal(RELEASE_NOTES[0].channel, 'stable');
+  assert.equal(currentVersion,'1.5.0-preview.1');
+  assert.equal(RELEASE_NOTES[0].channel, 'preview');
   const previews=filterReleaseNotes({channel:'preview'});
   assert(previews.some(note=>note.version==='1.4.2-preview.1'));
   assert(previews.some(note=>note.version==='1.4.1-preview.1'));
   assert(previews.some(note=>note.version==='1.4.0-preview.17'));
-  assert(!previews.some(note=>note.version===currentVersion));
+  assert.equal(previews[0].version,currentVersion);
+  assert(!filterReleaseNotes({channel:'stable'}).some(note=>note.version===currentVersion));
   assert(previews.every(note=>note.channel==='preview'));
   assert(!filterReleaseNotes({channel:'local'}).some(note=>note.version===currentVersion));
   const stable = filterReleaseNotes({channel:'stable',language:'zh-CN'});

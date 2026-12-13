@@ -1,16 +1,15 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>改模工作台使用说明</title><style>
  :root{color-scheme:light;--ink:#18262c;--muted:#596b74;--line:#d9e2e7;--accent:#056894}*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}header{padding:28px 5vw;background:#12232c;color:#fff;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header span{color:#a7d4e6;font-size:14px}.layout{max-width:1360px;margin:36px auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:0 26px}nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13px}nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 12px;border-left:2px solid var(--line)}nav a:hover{color:var(--accent);border-color:var(--accent)}main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px;min-width:0}h1{font-size:30px;line-height:1.45;margin:0 0 20px}h2{font-size:23px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}h3{font-size:18px;margin-top:30px}a{color:var(--accent);text-underline-offset:3px}p{margin:16px 0}li{margin:8px 0}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;line-height:1.7}th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}th{background:#eaf3f7}tr:nth-child(even) td{background:#f8fafb}code{font-size:.91em;background:#edf2f5;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}figure{margin:24px 0}img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}figcaption{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}footer{font-size:13px;color:var(--muted);margin-top:40px;border-top:1px solid var(--line);padding-top:18px}@media(max-width:850px){.layout{display:block;padding:0 12px;margin:16px auto}nav{position:static;max-height:none;margin:0 0 18px;display:flex;flex-wrap:wrap}nav a{padding:5px 10px}main{padding:22px}h1{font-size:25px}}@media print{body{background:white;font-size:11pt}header,nav{display:none}.layout{display:block;margin:0;padding:0}main{padding:0;border:0}h2,h3{break-after:avoid}tr,figure{break-inside:avoid}a{color:inherit}}
- </style><header><strong>VRCAL · 使用说明</strong><span>1.4.0-preview.15 · 本地报告与使用说明</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">添加已有工程（preview.15）</a><a href="#section-3">先认识四个词</a><a href="#section-4">1. 进入工作台，选工程</a><a href="#section-5">2. 看懂工程准备情况</a><a href="#section-6">3. 选择素材，先看导入预览</a><a href="#section-7">4. 确认导入，等待 Unity</a><a href="#section-8">5. 在 Unity 中装配</a><a href="#section-9">6. 回应用看四段进度</a><a href="#section-10">7. 记录真正检查过的项目</a><a href="#section-11">8. 遇到“此前已经导入”</a><a href="#section-12">9. 排查与数据保存</a></nav><main><h1 id="section-1">改模工作台使用说明</h1>
-<h2 id="section-2">添加已有工程（preview.15）</h2>
+ </style><header><strong>VRCAL · 使用指南</strong><span>1.5.0-preview.1</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">添加已有工程</a><a href="#section-3">先认识四个词</a><a href="#section-4">1. 进入工作台，选工程</a><a href="#section-5">2. 看懂工程准备情况</a><a href="#section-6">3. 选择素材，先看导入预览</a><a href="#section-7">4. 确认导入，等待 Unity</a><a href="#section-8">5. 在 Unity 中装配</a><a href="#section-9">6. 回应用看四段进度</a><a href="#section-10">7. 记录真正检查过的项目</a><a href="#section-11">8. 遇到“此前已经导入”</a><a href="#section-12">9. 排查与数据保存</a></nav><main><h1 id="section-1">改模工作台使用说明</h1>
+<h2 id="section-2">添加已有工程</h2>
 <ol>
 <li>在左侧进入“改模工作台”。</li>
 <li>点击“添加工程”，选择同时包含 Assets、Packages、ProjectSettings 的工程根目录；也可以从资源管理器把这一级文件夹直接拖入工作台。一次拖入一个工程。</li>
 <li>程序会登记并选中该工程，然后显示依赖检查。工程无需移动，也不必先扫描整个素材库。</li>
 <li>以前加入失败或曾标记为缺失的工程，可恢复文件后再添加一次；原有记录和标注沿用。</li>
 </ol>
-<p>不要拖入 ZIP 或工程中的 Assets 子目录；本入口需要已经解压的完整 Unity 工程。添加时只读取工程并保存应用记录，不启动 Unity、不安装插件、不自动导入素材。目录链接、资料库/备份重叠仍会被拒绝。</p>
-<p>适用版本：1.4.0-preview.5 公开预览。截图拍摄于 preview.4 隔离测试，工作台操作沿用，最新导航见页面整理说明。新增界面暂为中文。</p>
-<p>工作台把工程检查、素材导入、MA 装配和结果检查放在同一个页面。下面截图来自实际应用窗口，内容是专门制作的隔离验收样例；“完成”截图使用模拟 Unity 回执演示状态，不代表某件商业衣服已经试穿成功。</p>
+<p>如果工程是 ZIP，请先完整解压。打开它，确认能同时看到 Assets、Packages、ProjectSettings 这三个文件夹，再返回上一级，把包含它们的文件夹拖进来。请选择工程实际所在的位置，避开目录快捷方式、资料库和备份目录。</p>
+<p>添加工程时，VRCAL 先读取工程信息。等你选好素材并确认导入，才会写入工程。下方用早期版本的示例工程演示，完成页使用模拟结果说明进度。</p>
 <h2 id="section-3">先认识四个词</h2>
 <div class="table-scroll"><table><thead><tr><th>名称</th><th>是什么</th><th>例子</th></tr></thead><tbody>
 <tr><td>素材</td><td>下载到电脑的衣服、头发、饰品等文件</td><td>一个文件夹或 <code>.unitypackage</code></td></tr>
@@ -99,4 +98,4 @@
 <li><strong>列表太多</strong>：在“导入与装配记录”右侧筛选，更多记录可逐批展开。程序当前最多保留最近 100 笔导入历史，并非无限审计记录。</li>
 <li><strong>不要当成全自动改模</strong>：本版没有角色衣柜互斥、跨重启一键卸载、最终菜单预算分析、跨角色变形或自动修复任意穿模。</li>
 </ul>
-<p>研究结论和后续优先级见 <a href="AVATAR_WORKFLOW_REPORT.zh-CN.md">改模改进报告</a>。</p><footer>离线文档，无统计脚本。截图为隔离资料库中的实际应用界面。功能与验证边界详见正文。</footer></main></div></html>
+<p>研究结论和后续优先级见 <a href="AVATAR_WORKFLOW_REPORT.zh-CN.md">改模改进报告</a>。</p><footer>在 VRCAL 主界面按 F1，离线查找操作步骤。</footer></main></div></html>

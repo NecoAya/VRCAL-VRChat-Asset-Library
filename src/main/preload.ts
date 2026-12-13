@@ -5,7 +5,10 @@ const requestedTheme=process.argv.find(value=>value.startsWith('--vrc-theme='))?
 const initialTheme:AppTheme=['nasa','swiss','x','x-light'].includes(requestedTheme??'')?requestedTheme as AppTheme:'nasa';
 const requestedLanguage=process.argv.find(value=>value.startsWith('--vrc-language='))?.slice('--vrc-language='.length);
 const initialLanguage:AppLanguage=['zh-CN','ja','en'].includes(requestedLanguage??'')?requestedLanguage as AppLanguage:'zh-CN';
-const invoke=(method:string,...args:unknown[])=>ipcRenderer.invoke(`library:${method}`,...args);
+const invoke=(method:string,...args:unknown[])=>ipcRenderer.invoke(`library:${method}`,...args).catch(error=>{
+  if(error instanceof Error)error.message=error.message.replace(/^Error invoking remote method 'library:[^']+': (?:Error: )?/,'');
+  throw error;
+});
 const api:LibraryAPI={
  discoveryState:()=>invoke('discoveryState'),startDiscovery:request=>invoke('startDiscovery',request),prepareWebDiscovery:(provider,request)=>invoke('prepareWebDiscovery',provider,request),openWebDiscovery:(provider,request)=>invoke('openWebDiscovery',provider,request),webDiscoveryState:()=>invoke('webDiscoveryState'),setWebDiscoveryBounds:(token,bounds)=>invoke('setWebDiscoveryBounds',token,bounds),fillWebDiscovery:token=>invoke('fillWebDiscovery',token),collectWebDiscovery:token=>invoke('collectWebDiscovery',token),copyWebDiscoveryPrompt:token=>invoke('copyWebDiscoveryPrompt',token),applyWebDiscoveryReply:token=>invoke('applyWebDiscoveryReply',token),closeWebDiscovery:()=>invoke('closeWebDiscovery'),clearWebDiscoverySession:provider=>invoke('clearWebDiscoverySession',provider),startWebDiscovery:(request,reply)=>invoke('startWebDiscovery',request,reply),cancelDiscovery:()=>invoke('cancelDiscovery'),openDiscoveryProduct:url=>invoke('openDiscoveryProduct',url),openDiscoverySearch:platform=>invoke('openDiscoverySearch',platform),
  openModelPreview:id=>invoke('openModelPreview',id),

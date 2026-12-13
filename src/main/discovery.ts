@@ -25,7 +25,7 @@ export class ProductDiscovery {
   try{
    const result=webPlan?undefined:await task.ai.planSearch(request.description,request.avatar||'',task.id);if(!live())return;
    const plan=webPlan||(result?.ok?result.record.suggestion:localDiscoveryPlan(request));this.state.plan=plan;this.state.method=webPlan?'web-ai':result?.ok?'ai':'local';
-   const note=webPlan?'已使用你提供的网页 AI 检索词；商品来自实际搜索页面，回答本身不作为商品或适配证明。':result?.ok?'AI 已整理检索词；商品来自实际搜索页面。':(result?.message||'AI 未启用。')+' 本次使用本地常见词规则，不代表已使用 AI。';this.state.notice=note;
+   const note=webPlan?'已使用你提供的网页 AI 检索词；商品来自实际搜索页面，回答本身不作为商品或适配证明。':result?.ok?'AI 已整理检索词；商品来自实际搜索页面。':(result?.message||'AI 未启用。')+' 这次改用本地关键词搜索。';this.state.notice=note;
    // Each platform can fail independently. BOOTH page/cover access shares the enrichment limiter and cache.
    for(const platform of request.platforms){
     if(!live())return;this.state.sources[platform]='正在搜索…';

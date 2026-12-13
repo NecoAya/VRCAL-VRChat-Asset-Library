@@ -1,4 +1,10 @@
 export const RELEASE_MESSAGES: Record<string, readonly [string,string]> = {
+ '更快找衣服，选几件放在一起比':['Find outfits faster and compare them side by side','衣装をすばやく探して並べて比較'],
+ '按文件类型、最近入库时间筛选，还能排除关键词。保存成智能视图后，日期每天更新。':['Filter by type or recent additions and exclude words. Saved relative dates roll forward daily.','ファイル形式や追加時期で絞り込み、語句を除外できます。保存した相対日付は毎日更新されます。'],
+ '选中 2 到 4 件素材，点「对比素材」并排查看封面、适配角色和本地文件。':['Select 2 to 4 assets and choose Compare assets to see covers, avatars and local files together.','2～4 件選んで「素材を比較」を押すと、表紙、対応アバター、ファイルを並べて確認できます。'],
+ '按 F1 打开离线指南，输入关键词查找操作步骤。':['Press F1 to search the offline guide.','F1 でオフラインの使い方を検索できます。'],
+ '减少搜索时重复读取的数据。整理了下载、预览和工程操作的提示。':['Reduced repeated reads during search and clarified download, preview and project instructions.','検索の重複処理を減らし、ダウンロード・プレビュー・プロジェクトの説明を整理しました。'],
+ '按本地日期筛选时，结束当天入库的素材也会显示。':['Date filters now include the entire final day in local time.','日付指定は現地時間で終了日全体を含むようになりました。'],
  '更新 QQ 交流群':['Updated QQ community group','QQ コミュニティグループの更新'],
  '在「贡献者与社区 → 加群聊天」可扫描新版二维码或复制群号 274544033。':['Open Contributors & community → Join the chat to scan the new QR code or copy group number 274544033.','「貢献者とコミュニティ → グループチャットに参加」で、新しい QR コードを読み取るかグループ番号 274544033 をコピーできます。'],
  '界面精简与自定义 AI 服务商':['Simpler interface and custom AI providers','画面の整理とカスタム AI プロバイダー'],

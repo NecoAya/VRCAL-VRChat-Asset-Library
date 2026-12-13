@@ -1,3 +1,4 @@
+import {calendarRange} from '../shared/library-filter';
 import {createHash} from 'node:crypto';
 import type {DatabaseSync} from 'node:sqlite';
 import {AssetRecord,AssetQuery,AssetPage,SearchEvidence,TagSummary,displayTitle,displayCategory,displayTags,displayAvatars} from '../shared/contracts';
@@ -64,33 +65,74 @@ export class SearchIndex {
   }
   private candidates(searchTerms:string[]):Set<string>|undefined {
     if(!this.available||this.building)return undefined;const long=[...new Set(searchTerms.flatMap(trigrams))],short=searchTerms.filter(term=>[...term].length<3&&[...term].every(char=>cjk.test(char)));if(!long.length&&!short.length)return undefined;
-    const lookup=()=>{let result:Set<string>|undefined;for(const [table,values] of [['derived_search_fts',long],['derived_search_short',short]] as const){if(!values.length)continue;const rows=this.db.prepare('SELECT asset_id FROM '+table+' WHERE '+table+' MATCH ?').all(values.map(quote).join(' AND ')) as {asset_id:string}[],ids=new Set(rows.map(row=>row.asset_id));result=result?new Set([...result].filter(id=>ids.has(id))):ids;}return result;};
+    // A common term can return the entire database over the SQLite bridge.
+    // A capped result is discarded, never treated as the complete hit list.
+    const lookup=()=>{
+      let result:Set<string>|undefined;
+      const cap=Math.max(64,Math.min(1024,Math.ceil(this.docs.length/4)));
+      for(const [table,values] of [['derived_search_fts',long],['derived_search_short',short]] as const){
+        if(!values.length)continue;
+        const rows=this.db.prepare('SELECT asset_id FROM '+table+' WHERE '+table+' MATCH ? LIMIT ?')
+          .all(values.map(quote).join(' AND '),cap+1) as {asset_id:string}[];
+        if(rows.length>cap)continue;
+        const ids=new Set(rows.map(row=>row.asset_id));
+        result=result?new Set([...result].filter(id=>ids.has(id))):ids;
+      }
+      return result;
+    };
     try{return lookup()}catch{const signature=this.signature;this.recreate();if(this.available)try{this.fullWrite([...this.indexed].map(([id,body])=>[id,body,this.indexedShort.get(id)??''] as const),signature);return this.building?undefined:lookup()}catch{this.available=false}return undefined}
   }
   private compare(sort:string):(a:Document,b:Document)=>number{return (a,b)=>(sort==='recent'?b.asset.updatedAt.localeCompare(a.asset.updatedAt):sort==='added'?b.asset.createdAt.localeCompare(a.asset.createdAt):sort==='added-asc'?a.asset.createdAt.localeCompare(b.asset.createdAt):sort==='modified'?b.modified-a.modified:sort==='modified-asc'?a.modified-b.modified:sort==='size'?b.asset.size-a.asset.size:0)||collator.compare(displayTitle(a.asset),displayTitle(b.asset))||a.asset.id.localeCompare(b.asset.id)}
   private order(sort:string):Document[]{let list=this.sorted.get(sort);if(list)return list;list=[...this.docs].sort(this.compare(sort));this.sorted.set(sort,list);return list}
   list(query:AssetQuery={},allowedIds?:ReadonlySet<string>):AssetPage {
-    const searchTerms=terms(query.search??''),candidateIds=this.candidates(searchTerms),tag=normalizeSearch(query.tag??''),author=normalizeSearch(query.author??'');
+    const searchTerms=terms(query.search??''),candidateIds=searchTerms.length?this.candidates(searchTerms):undefined,tag=normalizeSearch(query.tag??''),author=normalizeSearch(query.author??'');
     const tagMatches=(doc:Document)=>doc.tags.some(name=>normalizeSearch(name)===tag||(Array.isArray(this.aliases[name])?this.aliases[name]:[]).some(alias=>normalizeSearch(alias)===tag));
-    const hits:Document[]=[];const scores=new Map<string,number>();
-    const sort=query.sort??'name',ordered=this.order(sort==='relevance'?'name':sort),source=candidateIds?candidateIds.size<this.docs.length/4?[...candidateIds].map(id=>this.byId.get(id)).filter((doc):doc is Document=>!!doc):ordered.filter(doc=>candidateIds.has(doc.asset.id)):ordered;
+    const exclusions=terms(query.exclude??'');
+    const {after,before}=calendarRange(query);
+    const hits:Document[]=[], scores=new Map<string,number>();
+    const sort=query.sort??'name';
+    const numeric=searchTerms.filter(term=>/^\d+$/.test(term));
+    const sparse=candidateIds && candidateIds.size<this.docs.length/4;
+    const rank=sort==='relevance'&&searchTerms.length>0;
+    const reorder=sparse||rank||numeric.length>0;
+    const offset=Math.max(0,Math.trunc(Number(query.offset)||0));
+    const limit=Math.max(1,Math.min(5000,Math.trunc(Number(query.limit)||1000)));
+    const source=sparse?[...candidateIds!].map(id=>this.byId.get(id)).filter((doc):doc is Document=>!!doc)
+      :this.order(sort==='relevance'?'name':sort);
+    let total=0;
     for(const doc of source){const asset=doc.asset;
+      if(candidateIds&&!sparse&&!candidateIds.has(asset.id))continue;
+      if(query.kind&&asset.kind!==query.kind&&!asset.members?.some(m=>m.kind===query.kind))continue;
       if(allowedIds&&!allowedIds.has(asset.id)&&!asset.members?.some(member=>allowedIds.has(member.id)))continue;
       if(query.view==='materials'&&asset.kind==='unity-project'||query.view==='projects'&&asset.kind!=='unity-project')continue;
       if(query.view==='manual'&&(asset.kind==='unity-project'||asset.manual.matchingMode!=='manual'))continue;
-      if(query.view!=='manual'&&['pending','review','not-found','failed','blocked'].includes(query.status??'')&&asset.manual.matchingMode==='manual')continue;
+      if(query.status&&query.view!=='manual'&&asset.manual.matchingMode==='manual'&&['pending','review','not-found','failed','blocked'].includes(query.status))continue;
       if(query.category&&displayCategory(asset)!==query.category||query.group&&!doc.groups.has(query.group)||query.avatar&&!doc.avatars.has(query.avatar))continue;
       if(query.favorite&&!asset.manual.favorite||query.status==='missing'&&!asset.missing||query.status&&query.status!=='missing'&&asset.online.status!==query.status&&asset.manual.projectStatus!==query.status)continue;
       if(tag&&!tagMatches(doc)||author&&!normalizeSearch(asset.online.author??'').includes(author)||query.hasCover!==undefined&&doc.hasCover!==query.hasCover||query.untagged&&doc.tags.length)continue;
-      if(query.addedAfter&&asset.createdAt<query.addedAfter||query.addedBefore&&asset.createdAt>query.addedBefore)continue;
-      let matched=true,score=0;
-      for(const term of searchTerms){const field=doc.fields.find(entry=>entry.norm.includes(term));if(!field){matched=false;break}score+=field.field==='item-id'?100:field.field==='name'?20:field.field==='tag'?12:5;if(doc.itemIds.has(term))score+=1000}
-      if(!matched)continue;hits.push(doc);if(searchTerms.length)scores.set(asset.id,score);
+      if(after&&asset.createdAt<after||before&&asset.createdAt>before)continue;
+      if(exclusions.length&&exclusions.some(term=>doc.text.includes(term)))continue;
+      if(searchTerms.length&&!searchTerms.every(term=>doc.text.includes(term)))continue;
+      if(rank){
+        let score=0;
+        for(const term of searchTerms){
+          const field=doc.fields.find(entry=>entry.norm.includes(term))!;
+          score+=field.field==='item-id'?100:field.field==='name'?20:field.field==='tag'?12:5;
+          if(doc.itemIds.has(term))score+=1000;
+        }
+        scores.set(asset.id,score);
+      }
+      // Already ordered results need only the requested page and a total.
+      if(reorder||(total>=offset&&total<offset+limit))hits.push(doc);
+      total++;
     }
-    if(sort==='relevance'||candidateIds&&candidateIds.size<this.docs.length/4)hits.sort(sort==='relevance'?(a,b)=>(scores.get(b.asset.id)??0)-(scores.get(a.asset.id)??0)||this.compare('name')(a,b):this.compare(sort));
-    if(searchTerms.some(term=>/^\d+$/.test(term)))hits.sort((a,b)=>Number(searchTerms.some(term=>b.itemIds.has(term)))-Number(searchTerms.some(term=>a.itemIds.has(term))));
-    const offset=Math.max(0,Number(query.offset)||0),limit=Math.max(1,Math.min(5000,Number(query.limit)||1000));
-    return {items:hits.slice(offset,offset+limit).map(doc=>{const reasons:SearchEvidence[]=[];for(const term of searchTerms){const field=doc.fields.find(entry=>entry.norm.includes(term));if(!field)continue;const start=Math.max(0,field.norm.indexOf(term)-35);reasons.push({field:field.field,text:field.text.slice(start,start+180)});if(doc.itemIds.has(term))reasons.unshift({field:'item-id',text:term})}return {...doc.asset,searchEvidence:reasons.length?reasons.slice(0,6):undefined}}),total:hits.length};
+    if(rank||sparse){
+      const compare=this.compare(rank?'name':sort);
+      hits.sort(rank?(a,b)=>(scores.get(b.asset.id)??0)-(scores.get(a.asset.id)??0)||compare(a,b):compare);
+    }
+    if(numeric.length)hits.sort((a,b)=>Number(numeric.some(term=>b.itemIds.has(term)))-Number(numeric.some(term=>a.itemIds.has(term))));
+    const page=reorder?hits.slice(offset,offset+limit):hits;
+    return {items:page.map(doc=>{const reasons:SearchEvidence[]=[];for(const term of searchTerms){const field=doc.fields.find(entry=>entry.norm.includes(term));if(!field)continue;const start=Math.max(0,field.norm.indexOf(term)-35);reasons.push({field:field.field,text:field.text.slice(start,start+180)});if(doc.itemIds.has(term))reasons.unshift({field:'item-id',text:term})}return {...doc.asset,searchEvidence:reasons.length?reasons.slice(0,6):undefined}}),total};
   }
   tags():TagSummary[]{const counts=new Map<string,number>();for(const doc of this.docs)for(const tag of new Set(doc.tags))counts.set(tag,(counts.get(tag)||0)+1);return [...counts].map(([name,count])=>({name,count,aliases:this.aliases[name]??[]})).sort((a,b)=>collator.compare(a.name,b.name))}
 }

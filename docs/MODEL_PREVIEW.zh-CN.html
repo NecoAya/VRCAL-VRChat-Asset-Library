@@ -1,15 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻量 3D 预览：看衣服款式，添加角色作静态参考</title><style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D 预览 · 看款式和上身效果</title><style>
  :root{color-scheme:light;--ink:#18262c;--muted:#596b74;--line:#d9e2e7;--accent:#056894}*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}header{padding:28px 5vw;background:#12232c;color:#fff;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header span{color:#a7d4e6;font-size:14px}.layout{max-width:1360px;margin:36px auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:0 26px}nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13px}nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 12px;border-left:2px solid var(--line)}nav a:hover{color:var(--accent);border-color:var(--accent)}main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px;min-width:0}h1{font-size:30px;line-height:1.45;margin:0 0 20px}h2{font-size:23px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}h3{font-size:18px;margin-top:30px}a{color:var(--accent);text-underline-offset:3px}p{margin:16px 0}li{margin:8px 0}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;line-height:1.7}th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}th{background:#eaf3f7}tr:nth-child(even) td{background:#f8fafb}code{font-size:.91em;background:#edf2f5;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}figure{margin:24px 0}img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}figcaption{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}footer{font-size:13px;color:var(--muted);margin-top:40px;border-top:1px solid var(--line);padding-top:18px}@media(max-width:850px){.layout{display:block;padding:0 12px;margin:16px auto}nav{position:static;max-height:none;margin:0 0 18px;display:flex;flex-wrap:wrap}nav a{padding:5px 10px}main{padding:22px}h1{font-size:25px}}@media print{body{background:white;font-size:11pt}header,nav{display:none}.layout{display:block;margin:0;padding:0}main{padding:0;border:0}h2,h3{break-after:avoid}tr,figure{break-inside:avoid}a{color:inherit}}
- </style><header><strong>VRCAL · 使用说明</strong><span>1.4.0-preview.13 · 本地报告与使用说明</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">1. 先分清三个名字</a><a href="#section-3">2. 打开一件衣服</a><a href="#section-4">3. 在画面中怎么操作</a><a href="#section-5">4. 添加角色，看静态上身参考</a><a href="#section-6">5. 隐藏角色原来的衣服或查看某一层</a><a href="#section-7">6. 衣服太大、太小、偏位或反了，怎么调整</a><a href="#section-8">7. 减轻电脑负担和查看材质</a><a href="#section-9">8. 支持哪些文件，哪些情况会被限制</a><a href="#section-10">9. 出问题时先看这里</a><a href="#section-11">10. 这张画面能说明什么</a></nav><main><h1 id="section-1">轻量 3D 预览：看衣服款式，添加角色作静态参考</h1>
-<p>适用于带有“添加角色看上身参考”按钮的预览版本。新增操作暂用中文。此功能在本机运行，无需启动或安装 Unity，也不需要 AI、API 密钥或联网。</p>
-<p>你可以先单独看衣服的形状和可读取的贴图，再添加库里的角色模型，把两份模型放在同一画面中比较。<strong>这属于静态组合预览，不能作为 Unity 真实试穿、实际适配、穿模检测或安装成功的证明。</strong></p>
+ </style><header><strong>VRCAL · 使用指南</strong><span>1.5.0-preview.1</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">1. 先分清三个名字</a><a href="#section-3">2. 打开一件衣服</a><a href="#section-4">3. 在画面中怎么操作</a><a href="#section-5">4. 添加角色，看静态上身参考</a><a href="#section-6">5. 隐藏角色原来的衣服或查看某一层</a><a href="#section-7">6. 衣服太大、太小、偏位或反了，怎么调整</a><a href="#section-8">7. 减轻电脑负担和查看材质</a><a href="#section-9">8. 支持哪些文件，哪些情况会被限制</a><a href="#section-10">8.1 Prefab 能看到什么</a><a href="#section-11">9. 出问题时先看这里</a><a href="#section-12">10. 选好了，如何真正穿到角色上？</a></nav><main><h1 id="section-1">3D 预览 · 看款式和上身效果</h1>
+<p>右键衣服，点 <strong>3D 预览</strong>，选一个模型文件。想看衣长、袖长和角色身高是否搭配，再点 <strong>添加角色看上身参考</strong>。这一步在本机完成，可以断网使用，也不用打开 Unity。</p>
+<p>预览只显示静态模型。看动作、布料物理或检查穿模时，请回到 Unity 试穿。</p>
 <h2 id="section-2">1. 先分清三个名字</h2>
 <ul>
 <li><strong>素材卡片</strong>：主界面里的一张卡片，可能对应一个文件夹、一个压缩包，或合并展示的多条路径。</li>
 <li><strong>模型文件</strong>：真正包含三维形状的文件，例如 <code>.fbx</code>、<code>.glb</code>、<code>.gltf</code>、<code>.obj</code>。一张卡片中可能有多个模型，需要再选一次。</li>
 <li><strong>角色素材与角色模型</strong>：“角色素材”先选哪张本地卡片，“角色模型”再选这张卡片里的哪个模型文件。先选一个文件夹，并不表示其中所有文件都会合成为角色。</li>
 </ul>
-<p><code>.prefab</code> 是 Unity 预制件配置，<code>.mat</code> 是 Unity 材质配置，商品截图是二维图片。只有这些文件、没有可读取的模型文件时，程序无法凭空生成三维画面。</p>
+<p><code>.prefab</code> 是 Unity 预制件配置，它指向真正的模型文件；<code>.mat</code> 是 Unity 材质配置，商品截图是二维图片。只有一个 <code>.mat</code> 或截图，既没有可读的模型文件也没有指向模型文件的 Prefab 时，程序无法凭空生成三维画面。</p>
 <h2 id="section-3">2. 打开一件衣服</h2>
 <ol>
 <li>在主界面的“全部素材”中找到衣服。需要时先用名称搜索。</li>
@@ -86,7 +86,7 @@
 <p>衣服调整、选择和部件显隐属于本次预览，不写回原文件，也不是资料库中的长期装配方案。关闭预览后需要重新选择与调整。</p>
 <h2 id="section-9">8. 支持哪些文件，哪些情况会被限制</h2>
 <div class="table-scroll"><table><thead><tr><th>本地内容</th><th>如何使用</th></tr></thead><tbody>
-<tr><td>FBX、GLB、glTF、OBJ</td><td>从卡片中选择对应模型</td></tr>
+<tr><td>FBX、GLB、glTF、OBJ、Prefab</td><td>从卡片中选择对应模型；Prefab 会按层级组合显示，见 8.1</td></tr>
 <tr><td>ZIP、Unitypackage</td><td>只读查找包内支持的模型与本地依赖；不安装到 Unity、不自动解压到原素材目录</td></tr>
 <tr><td>RAR、7z</td><td>本预览不直接解码模型；使用你已有的解压目录，或自行解压到另一个合适位置后登记</td></tr>
 <tr><td>Unity 工程</td><td>读取其 Assets 内可预览的模型，不读取并还原当前打开的场景</td></tr>
@@ -96,8 +96,24 @@
 <p>有外部贴图、<code>.bin</code> 或 <code>.mtl</code> 依赖时，尽量登记完整素材文件夹，保留作者的相对目录结构。<strong>单独登记一个 FBX 等文件，只授权读取这个文件，不会顺便读取旁边的其他文件。</strong> 单文件模型因此可能显示不出外部贴图；glTF 缺少必需的 <code>.bin</code> 时可能完全无法显示。</p>
 <p>模型引用外网地址时，预览不会自动下载这些资源，也不会为补贴图访问你的其他目录。Unity <code>.mat</code>、lilToon、其他专用着色器与 Prefab 的材质设置不自动还原。</p>
 <p>当前只接受网格模型，不显示点云、线条或精灵图元；混有这些内容的模型会明确提示不支持。FBX 在文件名字段内直接塞入图片数据的特殊写法也不支持；标准的内嵌贴图仍按资源预算读取。</p>
+<h2 id="section-10">8.1 Prefab 能看到什么</h2>
+<p>选择 <code>.prefab</code> 时，程序读取它的 GameObject／Transform 层级、网格引用与材质引用，再用同目录（或同一压缩包内）的 <code>.meta</code> 建立 GUID 索引，把真正包含形状的模型文件找回来，按层级摆进画面。已解压目录、ZIP、Unitypackage 和已登记的 Unity 工程都支持，全程只读。</p>
+<div class="table-scroll"><table><thead><tr><th>Prefab 里的内容</th><th>预览表现</th></tr></thead><tbody>
+<tr><td>物体层级与位置、旋转、缩放</td><td>按文件自身数值摆放，父子关系保留</td></tr>
+<tr><td>关闭的物体及其后代</td><td>整个子树不显示；循环父级引用会明确报错</td></tr>
+<tr><td>网格（Mesh）引用与子网格</td><td>显示；一个文件被多个物体共用时按出现顺序分配，并给出提示</td></tr>
+<tr><td>已带骨骼绑定的模型</td><td>保留文件的静态骨骼姿态及祖先变换；不播放或还原 Unity 动画</td></tr>
+<tr><td>材质的主贴图与主色、双面、裁剪、透明</td><td>近似显示</td></tr>
+<tr><td>lilToon、Unity 着色器、Shader Graph</td><td>不运行着色器；光照、描边、遮罩、自发光强度等与 Unity 不同</td></tr>
+<tr><td>嵌套预制件、LOD 组、脚本、粒子、Animator</td><td>不展开，画面里缺少这些部分，会在预览说明中写明</td></tr>
+<tr><td>Unity 内置几何（立方体、球体等）</td><td>不生成，只提示有几个引用没显示</td></tr>
+</tbody></table></div>
+<p>朝向按预览场景的右手坐标显示，与 Unity 中的前后左右可能呈镜像；位置和旋转使用一致的 Z 轴镜像，保留父子层级的相对位置。模型文件自身的几何和内部变换保持不变，这不代表模型装反，也不需要修改文件。Prefab 的单文件上限是 8 MiB，最多 512 个层级节点、64 个模型文件与 64 个材质。GUID 索引在组合场景内单独限制为最多 2048 个 <code>.meta</code>、每个 64 KiB、合计 8 MiB，不占模型和贴图的文件名额；标准 Unitypackage 内的 <code>asset.meta</code> 同样只用于索引。超限会拒绝读取或提示未加入的部分。衣服与角色的组合预览同样可用：两层可以都是 Prefab，也仍然遵守「静态组合 · 适配未验证」。</p>
+<p>Prefab 引用的 FBX、GLB、glTF、OBJ 也执行与单独预览相同的依赖与解码预检，且共同使用组合资源预算。每个模型的 <code>.bin</code>、<code>.mtl</code> 和贴图依照自身目录解析，只读取已登记范围内的资源。Unity 的长 fileID 和全数字 GUID 按标识符无损保留。</p>
+<p>主贴图按 sRGB 颜色贴图解释，避免把颜色数据误当线性数据而发白。但这仍不代表与 Unity 或独立 OBJ 预览的明暗完全相同。Prefab 使用近似的标准材质；OBJ 的 MTL 材质与其光照响应不同，可用预览亮度调节查看，不会修改素材。</p>
+<p>Prefab 预览不改变原文件，不安装到 Unity 工程，也不生成任何缓存目录；包内的 Prefab 直接读，不会解压到素材目录。</p>
 <p>为避免文件过大影响应用，预览有上限，包括单个模型 64 MiB、组合资源总量 128 MiB、贴图尺寸 4096×4096、贴图解码预算和组合总计 300 万三角面。两个模型合起来也受总预算限制，不是每个模型都可以再用一份完整预算。目录太深、文件太多、压缩包加密、格式不支持或索引超时时，会显示提示或只列出已经找到的模型。</p>
-<h2 id="section-10">9. 出问题时先看这里</h2>
+<h2 id="section-11">9. 出问题时先看这里</h2>
 <div class="table-scroll"><table><thead><tr><th>看到的情况</th><th>先这样处理</th></tr></thead><tbody>
 <tr><td>“没有找到可预览的模型”</td><td>检查卡片文件中是否真的有支持格式；只有图片和 Prefab 不够；RAR／7z 改用已有解压目录</td></tr>
 <tr><td>模型列表有很多项</td><td>选具体适配版本；角色列表优先试完整身体模型，衣服列表不要误选其他版本或小配件</td></tr>
@@ -111,7 +127,6 @@
 <tr><td>显卡预览上下文中断</td><td>关闭本次预览后重开，尝试降低渲染比例；资料库可以继续使用</td></tr>
 </tbody></table></div>
 <p>仍有问题时，反馈应用版本、选择的模型格式、错误文字和“当前画面”文件名。截图可以只截预览窗口，避免包含聊天、凭据或私人路径；无需上传付费模型本体。</p>
-<h2 id="section-11">10. 这张画面能说明什么</h2>
-<p>它可以帮助查看可读取的款式、轮廓、贴图与两份模型大致重叠的静态感觉。它不会自动绑定骨骼、匹配体型、调整 BlendShape、建立 MA 菜单、还原物理或修复穿模，也不会把调整结果安装到角色。</p>
-<p>真正的 Unity 试穿与发布效果，需要在相应 Unity 工程中，按原作者说明选择正确 Prefab、适配版本、材质、身体遮罩及依赖，再检查装配。预览中的“静态组合 · 适配未验证”始终应保留这个含义。</p>
-<p>返回：<a href="USER_GUIDE.md">使用说明总入口</a> · <a href="BEGINNER_GUIDE.zh-CN.md">零基础图文手册</a></p><footer>离线文档，无统计脚本。截图为隔离资料库中的实际应用界面。功能与验证边界详见正文。</footer></main></div></html>
+<h2 id="section-12">10. 选好了，如何真正穿到角色上？</h2>
+<p>在 <strong>改模工作台</strong> 里选工程，按作者说明选择对应角色的预制件、材质和身体遮罩，确认导入后再装配。预览中手调的位置和尺寸仅用于看效果。装配后在 Unity 检查肩膀、腰部和裙摆，试试抬手和蹲下。</p>
+<p>返回：<a href="USER_GUIDE.html">使用说明总入口</a> · <a href="BEGINNER_GUIDE.zh-CN.md">零基础图文手册</a></p><footer>在 VRCAL 主界面按 F1，离线查找操作步骤。</footer></main></div></html>

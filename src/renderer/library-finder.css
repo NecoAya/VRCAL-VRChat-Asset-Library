@@ -1,0 +1,100 @@
+html[data-theme] .finder-chips {
+  display:flex; gap:6px; align-items:center; overflow:auto; padding:4px 3px 9px;
+  scrollbar-width:thin; min-width:0;
+}
+html[data-theme] .finder-chips button {
+  max-width: min(52vw,240px); background:var(--panel); color:var(--ink);
+  flex:none; display:flex; align-items:center; gap:8px; border:1px solid var(--line);
+  font-size:12px; padding:4px 10px; border-radius:20px;
+}
+.finder-chips span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.finder-chips b{font-weight:400;color:var(--muted);font-size:15px}
+html[data-theme] .finder-chips button:hover,html[data-theme] .finder-shortcuts button[aria-pressed=true] {
+  border-color:var(--accent); background:color-mix(in srgb,var(--accent) 15%,var(--panel));color:var(--ink);
+}
+html[data-theme] .finder-chips .finder-reset{border-color:transparent;background:none;color:var(--accent)}
+html[data-theme] .finder-sheet {
+  width:min(580px,94vw);max-width:none;max-height:90dvh;overflow:hidden;
+  margin:auto; padding:0; border-radius:16px; border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);box-shadow:0 14px 55px #0004;
+}
+.finder-sheet[open]{display:flex;flex-direction:column}
+.finder-sheet::backdrop{background:rgba(6,9,16,.62)}
+.finder-sheet header,.finder-sheet footer,.compare-toolbar{
+  padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.finder-sheet header h2{margin:0;font-size:18px}
+html[data-theme] .finder-sheet header button{font-size:23px}
+.finder-sheet footer{border-top:1px solid var(--line)}
+.finder-form{overflow:auto;padding:0 22px 20px}
+.finder-shortcuts,.compare-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.finder-shortcuts{padding:4px 0 20px}
+.finder-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.finder-fields label{font-weight:600;display:grid;gap:7px;font-size:12px}
+html[data-theme] .finder-fields :is(input,select){
+  width:100%;min-height:38px;color:var(--ink);background:var(--panel);font-size:13px;font-weight:400;
+  border:1px solid var(--line);padding:7px 9px;border-radius:8px;
+}
+.finder-sheet [role=alert]{color:var(--x-danger,var(--ink));overflow-wrap:anywhere}
+html[data-theme] .compare-sheet{width:min(1280px,96vw)}
+.compare-toolbar{padding-top:0;font-size:13px}
+.compare-toolbar label{display:flex;align-items:center;gap:6px;flex:none}
+.compare-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.compare-scroll table{width:100%;table-layout:fixed;border-spacing:0;font-size:13px;text-align:left}
+.compare-scroll :is(td,th){padding:11px 13px;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.55;user-select:text}
+.compare-scroll th:first-child{width:108px;position:sticky;left:0;background:var(--bg);z-index:1;font-size:12px}
+.compare-scroll tbody :is(th,td){border-top:1px solid var(--line)}
+.compare-scroll tbody tr:hover td{background:var(--panel)}
+.compare-scroll h3{margin:12px 0 9px;font-size:15px}
+.compare-scroll thead th{padding-top:0}
+.compare-cover{height:clamp(106px,25vh,300px);background:var(--panel);position:relative;border-radius:10px;overflow:hidden}
+.compare-cover img{width:100%;height:100%;object-fit:contain}
+.compare-cover .cover-placeholder{height:100%}
+.compare-actions{font-weight:400}
+@media(max-width:520px){
+  .finder-fields{grid-template-columns:minmax(0,1fr)}
+  .finder-sheet header,.finder-sheet footer,.compare-toolbar{padding:10px 14px}
+  .finder-form{padding:0 14px 14px}
+  .compare-scroll th:first-child{width:78px}
+}
+@media(max-height:450px){
+  .finder-sheet header,.finder-sheet footer,.compare-toolbar{padding:5px 14px}
+}
+
+html[data-theme] .brand .guide-toggle{
+  display:grid;place-items:center;flex:none;width:25px;min-height:25px;margin-left:auto;padding:0;
+  font-size:14px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:50%;
+}
+html[data-theme] .brand .guide-toggle:hover{color:var(--accent);border-color:var(--accent)}
+html[data-theme] .guide-sheet{width:min(920px,94vw);height:min(670px,90dvh)}
+.guide-search{display:flex;align-items:center;gap:12px;padding:0 22px 16px}
+.guide-search span{font-size:12px;flex:none}
+html[data-theme] .guide-search input{flex:1;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:10px 14px;border-radius:9px}
+.guide-content{display:grid;grid-template-columns:minmax(190px,33%) 1fr;min-height:0;flex:1;border-top:1px solid var(--line)}
+.guide-content nav,.guide-content article{min-height:0;overflow:auto;overscroll-behavior:contain}
+.guide-content nav{padding:12px;border-right:1px solid var(--line)}
+html[data-theme] .guide-content nav button{
+  width:100%;text-align:left;border-radius:7px;padding:10px;color:var(--ink);font-size:13px;line-height:1.55;
+}
+html[data-theme] .guide-content nav button:hover{background:var(--panel)}
+html[data-theme] .guide-content nav button[aria-current]{background:color-mix(in srgb,var(--accent) 18%,var(--bg));font-weight:700}
+.guide-content article,.guide-empty{padding:24px 30px;line-height:1.85;font-size:14px;user-select:text;overflow-wrap:anywhere}
+.guide-content h3{margin:0 0 18px;font-size:20px;line-height:1.45}
+.guide-content p{margin:0 0 15px}
+@media(max-width:670px),(max-height:460px) {
+  .guide-content{display:flex;flex-direction:column}
+  .guide-content nav{padding:6px;display:flex;overflow:auto;flex:none;gap:4px;border:0}
+  html[data-theme] .guide-content nav button{white-space:nowrap;width:auto;flex:none;padding:6px 10px}
+  .guide-content article{padding:12px 16px}
+  .guide-search{padding:0 14px 9px}
+}
+
+html[data-theme] .finder-sheet .finder-shortcuts button[aria-pressed=true]{
+  background:var(--accent);color:var(--accent-contrast);font-weight:700;border-color:var(--accent);
+}
+html[data-theme] .selection-bar .compare-selected{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.compare-scroll thead :is(td,th){padding-top:0;padding-bottom:8px}
+.compare-scroll .compare-titles th{position:sticky;top:0;background:var(--bg);z-index:2}
+.compare-scroll .compare-titles th:first-child{z-index:3}
+.compare-scroll .compare-titles h3{margin:0;padding-top:6px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(max-height:440px){.compare-scroll .compare-titles h3{-webkit-line-clamp:1}}

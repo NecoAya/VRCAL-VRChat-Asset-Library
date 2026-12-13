@@ -14,6 +14,11 @@ export interface ReleaseNote {
 // neither semver sorting nor this list determines the running/latest version.
 // This is bundled documentation and never requires a GitHub request.
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {version:'1.5.0-preview.1',date:'2026-12-13',channel:'preview',title:'更快找衣服，选几件放在一起比',sections:[
+    {kind:'added',items:['按文件类型、最近入库时间筛选，还能排除关键词。保存成智能视图后，日期每天更新。','选中 2 到 4 件素材，点「对比素材」并排查看封面、适配角色和本地文件。','按 F1 打开离线指南，输入关键词查找操作步骤。']},
+    {kind:'improved',items:['减少搜索时重复读取的数据。整理了下载、预览和工程操作的提示。']},
+    {kind:'fixed',items:['按本地日期筛选时，结束当天入库的素材也会显示。']},
+  ]},
   {version:'1.4.3',date:'2026-12-03',channel:'stable',title:'更新 QQ 交流群',sections:[
     {kind:'improved',items:['在「贡献者与社区 → 加群聊天」可扫描新版二维码或复制群号 274544033。']},
   ]},

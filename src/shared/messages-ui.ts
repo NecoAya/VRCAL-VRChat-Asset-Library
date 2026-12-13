@@ -12,6 +12,7 @@ import {ASSISTED_SEARCH_MESSAGES} from './messages-xianyu';
 import {PROJECT_PRODUCT_MESSAGES} from './messages-project-products';
 import {PROJECT_CHANGE_MESSAGES} from './messages-project-changes';
 import {CLOUD_MA_MESSAGES} from './messages-cloud-ma';
+import {LIBRARY_MESSAGES} from './messages-library';
 import {RELEASE_MESSAGES} from './messages-releases';
 import {BAIDU_SCAN_MESSAGES} from './messages-baidu-scan';
 import {PROJECT_MESSAGES} from './messages-project';
@@ -35,6 +36,7 @@ export const UI_MESSAGES: Record<string, readonly [string, string]> = {
   ...PROJECT_CHANGE_MESSAGES,
   ...CLOUD_MA_MESSAGES,
   ...RELEASE_MESSAGES,
+  ...LIBRARY_MESSAGES,
   ...BAIDU_SCAN_MESSAGES,
   "加群聊天": ["Join the chat", "グループチャットに参加"],
   "QQ群 · 加群聊天": ["QQ group · Join the chat", "QQ グループ · チャットに参加"],

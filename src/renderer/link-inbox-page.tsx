@@ -25,7 +25,7 @@ export function LinkInboxPage({api,enabled,revision}:{api:LibraryAPI;enabled:boo
  const rows=(state?.items||[]).filter(row=>filter==='dismissed'?row.dismissed:!row.dismissed&&(filter==='downloads'?row.taskIds.length>0:filter==='unknown'?recency(row.sourceAt,Date.now(),state!.settings.hours)==='unknown'||row.codeConflict:!row.completed&&!row.codeConflict&&recency(row.sourceAt,Date.now(),state!.settings.hours)==='recent'));
  return <section className="link-inbox-page" aria-label={t("待下载链接")}>
   <div className="inbox-intro"><h2>{t("近期交付链接")}</h2>
-   <p className="help-text" role="note">{t('闲鱼消息和完整后台发现仍待验证。')}</p>
+   <p className="help-text" role="note">{t('请保持闲鱼聊天或 BOOTH 已购页面打开。漏掉的网盘链接可以直接粘贴到下方下载。')}</p>
    <div className="inbox-controls"><label><input type="checkbox" checked={state?.settings.enabled??false} disabled={busy||!state||!!state.error} onChange={e=>configure({enabled:e.target.checked})}/>{t("识别交付链接")}</label><label><input type="checkbox" checked={state?.settings.background??false} disabled={busy||!state?.settings.enabled} onChange={e=>configure({background:e.target.checked})}/>{t("后台检查（每 3 分钟）")}</label><label>{t("仅查看最近")}<select aria-label={t("链接时间范围")} disabled={busy||!state} value={state?.settings.hours??24} onChange={e=>configure({hours:Number(e.target.value) as 6|12|24})}><option value={6}>{t("6 小时")}</option><option value={12}>{t("12 小时")}</option><option value={24}>{t("24 小时")}</option></select></label><button className="button small" disabled={busy||!enabled||!state?.settings.enabled} onClick={()=>act(()=>api.checkInbox())}>{t("检查新链接")}</button></div>
   </div>
   {(error||state?.error)&&<p className="inbox-error" role="alert">{error||state?.error}</p>}

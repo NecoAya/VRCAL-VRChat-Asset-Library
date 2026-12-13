@@ -1,8 +1,9 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>社区路线图</title><style>
  :root{color-scheme:light;--ink:#18262c;--muted:#596b74;--line:#d9e2e7;--accent:#056894}*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}header{padding:28px 5vw;background:#12232c;color:#fff;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header span{color:#a7d4e6;font-size:14px}.layout{max-width:1360px;margin:36px auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:0 26px}nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13px}nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 12px;border-left:2px solid var(--line)}nav a:hover{color:var(--accent);border-color:var(--accent)}main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px;min-width:0}h1{font-size:30px;line-height:1.45;margin:0 0 20px}h2{font-size:23px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}h3{font-size:18px;margin-top:30px}a{color:var(--accent);text-underline-offset:3px}p{margin:16px 0}li{margin:8px 0}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;line-height:1.7}th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}th{background:#eaf3f7}tr:nth-child(even) td{background:#f8fafb}code{font-size:.91em;background:#edf2f5;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}figure{margin:24px 0}img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}figcaption{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}footer{font-size:13px;color:var(--muted);margin-top:40px;border-top:1px solid var(--line);padding-top:18px}@media(max-width:850px){.layout{display:block;padding:0 12px;margin:16px auto}nav{position:static;max-height:none;margin:0 0 18px;display:flex;flex-wrap:wrap}nav a{padding:5px 10px}main{padding:22px}h1{font-size:25px}}@media print{body{background:white;font-size:11pt}header,nav{display:none}.layout{display:block;margin:0;padding:0}main{padding:0;border:0}h2,h3{break-after:avoid}tr,figure{break-inside:avoid}a{color:inherit}}
- </style><header><strong>VRCAL · 使用说明</strong><span>1.4.0-preview.11 · 本地报告与使用说明</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">仍待完成的改模方向</a><a href="#section-3">社区可以继续参与的工作</a></nav><main><h1 id="section-1">社区路线图</h1>
-<p>本轮预览版本为 <strong>1.4.0-preview.11</strong>。已有改模工作台、基础导入检查与内容重复提醒、MA 装配／菜单联动、分步记录、公开插件入口、AI 辅助和轻量角色＋衣服静态组合。preview.10 补上闲鱼官网公开非 ARIA 结构、局部正文／摘要、保守近似时间与状态提示，隔离合成浏览器链路已通过；<strong>真实闲鱼账号交付仍未验收，关闭平台窗口后的独立后台仍未完成</strong>。代码完成与真实角色／账号验收分开记录，报告不代表所有长期方向已经实现。详见<a href="AVATAR_WORKFLOW_REPORT.zh-CN.html">逐项现状</a>和<a href="WORK_PLAN_20261024.zh-CN.html">总计划</a>。</p>
-<p>preview.11 增量为已授权同目录的同名本地封面、保留人工资料的旧图片整理，以及资料库／备份与素材的双向目录分离和写入加固。单文件添加不查父目录，完整刷新可在已分别登记的同目录文件来源内配对。用户反馈的实际磁盘改名／移动仍未定位，目前只复现有条件的硬链覆盖与目录边界缺口；不将其写为实际问题已修复。见<a href="RELEASE_1.4.0-preview.11.zh-CN.html">本版说明</a>及<a href="SCANNING_AND_COVERS.zh-CN.html">扫描与封面指南</a>。原 P1／P2 和下列未完成项保持，最终验收不沿用旧版数字。</p>
+ </style><header><strong>VRCAL · 使用指南</strong><span>1.5.0-preview.1</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">仍待完成的改模方向</a><a href="#section-3">社区可以继续参与的工作</a><a href="#section-4">探索按风格和氛围找商品</a></nav><main><h1 id="section-1">社区路线图</h1>
+<p>当前正式版是 <strong>1.4.3</strong>。在 <strong>1.5.0-preview.1</strong> 里，你可以保存“最近一周的衣服”这样的动态筛选，勾选几件并排看，再从对比页打开静态 3D 预览。<a href="FIND_AND_COMPARE.zh-CN.html">看图试用</a></p>
+<p>接下来希望解决的是换装时更难判断的事。比如，换了角色名后怎么找回搭配，穿上新衣后哪些旧衣需要隐藏，以及如何只撤回某次装配。下表列出仍需要开发或验证的部分，欢迎先带着具体例子来讨论。</p>
+<p><a href="AVATAR_WORKFLOW_REPORT.zh-CN.md">过往改模调研</a> · <a href="WORK_PLAN_20261024.zh-CN.md">早期计划</a> · <a href="SCANNING_AND_COVERS.zh-CN.html">扫描与封面</a></p>
 <h2 id="section-2">仍待完成的改模方向</h2>
 <div class="table-scroll"><table><thead><tr><th>方向</th><th>当前状态</th><th>需要补齐的证据或能力</th></tr></thead><tbody>
 <tr><td>稳定角色档案与衣柜</td><td>未完成；已有目标工程记忆</td><td>场景／角色稳定身份、改名和复制后仍能正确识别</td></tr>
@@ -13,7 +14,7 @@
 <tr><td>跨角色适配与穿模处理</td><td>未完成</td><td>可撤回派生文件、骨骼／体型证据、多个动作验证</td></tr>
 <tr><td>独立后台新交付发现</td><td>部分；公开结构与隔离合成链路已核对，仍只读已加载官方页面</td><td>前台仅当前会话，后台仅近期未读摘要，排除引用／草稿；关闭窗口后的独立发现和真实新交付到下载全链路尚未完成</td></tr>
 <tr><td>真实兼容性验收</td><td>仍待补齐</td><td>真实 MA／SDK、商业角色、付费／网页 AI 及平台账号验证；保留授权和脱敏边界</td></tr>
-<tr><td>新增内容完整英日翻译</td><td>暂缓</td><td>按维护者最后统一翻译的安排执行</td></tr>
+<tr><td>英语和日语</td><td>持续校对</td><td>对照实机菜单，补齐新功能和长提示的翻译</td></tr>
 </tbody></table></div>
 <h2 id="section-3">社区可以继续参与的工作</h2>
 <p>下面是可讨论和认领的方向，尚未承诺完成时间。开始较大改动前先提 Issue 明确范围，避免重复工作。</p>
@@ -25,4 +26,15 @@
 <tr><td>多语言</td><td>校对简体中文、日语与英语，补充缺失翻译与长文字样例</td><td>保留素材原名与人工标注，三种语言下主要操作清楚可用</td></tr>
 <tr><td>回归与兼容</td><td>中文／日文／表情路径、目录合并、备份与来源撤回</td><td>合成输入前后清单与哈希一致，人工信息重启后保留</td></tr>
 </tbody></table></div>
-<p>文案、文档链接和已明确复现步骤的小问题可标为 <code>good first issue</code>。复杂目录合并、迁移及账号安全问题需要先熟悉相应模块，不宜仅凭任务看起来短就认定为新手任务。</p><footer>离线文档，无统计脚本。截图为隔离资料库中的实际应用界面。功能与验证边界详见正文。</footer></main></div></html>
+<p>文案、文档链接和已明确复现步骤的小问题可标为 <code>good first issue</code>。复杂目录合并、迁移及账号安全问题需要先熟悉相应模块，不宜仅凭任务看起来短就认定为新手任务。</p>
+<h2 id="section-4">探索按风格和氛围找商品</h2>
+<p>现在的“AI 找素材”会用本地规则或 AI 把描述整理成关键词，再搜索网站商品，按标题命中情况排序。如果你想找“有冬日感、但不要露肩的礼服”，只看标题常常不够。</p>
+<p>我们从 <a href="https://www.astrolens.dev/about/">AstroLens</a> 按氛围搜索世界的方式得到启发。VRCAL 没有接入它的数据库或服务。下面是准备尝试的方向。</p>
+<ol>
+<li>将品类、风格、颜色、排除条件和适配角色分开呈现，允许修改；区分硬条件、偏好与证据不足的要求。</li>
+<li>从用户已有资料和合规可取得的真实商品元数据建立有来源、更新时间的索引；不承诺覆盖全站，不把 AI 生成的商品名作为已存在商品。</li>
+<li>多组日文／英文／中文词召回后去重，再评估本地多语义表示或自选 AI 排序；须与当前标题命中排序做真实样例对照。</li>
+<li>每张卡片说明命中了哪些条件、有哪些缺失；角色名出现不等于已证实适配，颜色／风格推断不能冒充作者说明。</li>
+<li>支持“不要露肩”“保留哥特，换成旗袍”等继续修改，保留原条件；同时标明本地已有、云端登记或尚未下载，减少重复寻找。</li>
+</ol>
+<p>验收应包含中日英描述、否定条件、同名不同作者、适配证据缺失、无法找到的要求、旧索引与断网回退。模型、数据取得方式、更新成本和授权边界仍需核实；没有公开说明模型或向量库，不能将对该站内部实现的猜测当作已知事实。</p><footer>在 VRCAL 主界面按 F1，离线查找操作步骤。</footer></main></div></html>

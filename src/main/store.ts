@@ -1,3 +1,4 @@
+import {dateBound,isMaterialKind,isRecentRange,savedDate} from '../shared/library-filter';
 import {normalizeContextMenuPreferences} from '../shared/context-menu';
 import {cleanCloudCatalog,mergeCloudCatalogData} from './cloud-catalog';
 import type {CloudCatalogData} from '../shared/cloud-contracts';
@@ -51,7 +52,15 @@ function safeBackupDownloadDirectory(value:unknown,dataDir:string,roots:string[]
   try{const resolved=assertSafeWrite(value,dataDir,['E:\\VRChat',...roots],true),relative=path.relative(dataDir,resolved).replace(/\\/g,'/').toLowerCase();if(isWithin(resolved,dataDir)&&/^(?:cache|session|crashes|booth-session|baidu-session|xianyu-session|ai-web-qwen|ai-web-kimi|ai-web-deepseek)(?:\/|$)/.test(relative))return;try{if(!fs.lstatSync(resolved).isDirectory())return}catch(error:any){if(!['ENOENT','ENOTDIR'].includes(error.code))return}return resolved}catch{return}
 }
 function absent(file:string):boolean {try{fs.lstatSync(file);return false}catch(error:any){return ['ENOENT','ENOTDIR'].includes(error.code)}}
-function cleanQuery(value:any):AssetQuery {const result:AssetQuery={};if(!value||typeof value!=='object'||Array.isArray(value))return result;for(const key of ['search','category','group','avatar','status','tag','author'] as const)if(typeof value[key]==='string')result[key]=(key==='category'&&value[key]==='鞋子'?'服装':value[key]).slice(0,500);for(const key of ['favorite','hasCover','untagged'] as const)if(typeof value[key]==='boolean')result[key]=value[key];if(['materials','projects','all','manual'].includes(value.view))result.view=value.view;if(['name','recent','size','relevance','added','added-asc','modified','modified-asc'].includes(value.sort))result.sort=value.sort;for(const key of ['addedAfter','addedBefore'] as const)if(typeof value[key]==='string'&&Number.isFinite(Date.parse(value[key])))result[key]=new Date(value[key]).toISOString();return result}
+function cleanQuery(value:any):AssetQuery {const result:AssetQuery={};if(!value||typeof value!=='object'||Array.isArray(value))return result;for(const key of ['search','category','group','avatar','status','tag','author'] as const)if(typeof value[key]==='string')result[key]=(key==='category'&&value[key]==='鞋子'?'服装':value[key]).slice(0,500);for(const key of ['favorite','hasCover','untagged'] as const)if(typeof value[key]==='boolean')result[key]=value[key];if(['materials','projects','all','manual'].includes(value.view))result.view=value.view;if(['name','recent','size','relevance','added','added-asc','modified','modified-asc'].includes(value.sort))result.sort=value.sort;
+  for(const key of ['addedAfter','addedBefore'] as const){
+    const day=savedDate(value[key]);if(day)result[key]=day;
+  }
+  if(isMaterialKind(value.kind))result.kind=value.kind;
+  if(isRecentRange(value.addedWithinDays))result.addedWithinDays=value.addedWithinDays;
+  if(typeof value.exclude==='string'&&value.exclude.trim())result.exclude=value.exclude.trim().slice(0,500);
+  return result;
+}
 function localCategory(value:any):AssetRecord['localCategory'] {if(value.kind==='unity-project')return '工程';const inferred=inferLocalCategory(value.name,cleanLocalNameHints(value.localNameHints));return inferred!=='未分类'?inferred:normalizeCategory(value.localCategory)??'未分类'}
 function recycledAt(value:unknown):string|undefined{return typeof value==='string'&&value.length<=100&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():undefined}
 function cleanEvidence(value:unknown):AvatarEvidence[]{return Array.isArray(value)?value.slice(0,100).filter(entry=>entry&&typeof entry.avatar==='string'&&['filename','archive-entry','manual'].includes(entry.basis)).map(entry=>({avatar:entry.avatar.slice(0,500),basis:entry.basis,files:cleanStrings(entry.files,80)})):[]}
@@ -175,7 +184,12 @@ export class Store {
       if(collection.kind==='manual')allowed=new Set(collection.assetIds??[]);
       else {const saved=collection.query??{};effective={...saved,...query};for(const key of ['category','group','avatar','status','tag','author'] as const){if(saved[key]&&query[key]&&saved[key]!==query[key])return {items:[],total:0};if(saved[key]&&!query[key])effective[key]=saved[key]}
         effective.search=[...new Set([saved.search,query.search].filter((value):value is string=>!!value))].join(' ');if(saved.view)effective.view=saved.view;if(saved.favorite)effective.favorite=true;if(saved.hasCover!==undefined)effective.hasCover=saved.hasCover;if(saved.untagged)effective.untagged=true;
-        effective.addedAfter=[saved.addedAfter,query.addedAfter].filter((value):value is string=>!!value).sort().at(-1);effective.addedBefore=[saved.addedBefore,query.addedBefore].filter((value):value is string=>!!value).sort().at(0);
+        if(saved.kind&&query.kind&&saved.kind!==query.kind)return {items:[],total:0};
+        if(saved.kind)effective.kind=saved.kind;
+        effective.exclude=[...new Set([saved.exclude,query.exclude].filter(Boolean))].join(' ');
+        if(saved.addedWithinDays&&(!query.addedWithinDays||saved.addedWithinDays<query.addedWithinDays))effective.addedWithinDays=saved.addedWithinDays;
+        effective.addedAfter=[saved.addedAfter,query.addedAfter].map(d=>dateBound(d,false)).filter((d):d is string=>!!d).sort().at(-1);
+        effective.addedBefore=[saved.addedBefore,query.addedBefore].map(d=>dateBound(d,true)).filter((d):d is string=>!!d).sort()[0];
       }
     }
     const page=this.search.list(effective,allowed);return {total:page.total,items:page.items.map(clone)};

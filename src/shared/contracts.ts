@@ -34,7 +34,11 @@ export interface AssetRecord {
   fileIdentity?:FileIdentity;searchEvidence?:SearchEvidence[];storage?:StorageLocation;
   wrapper?:{contentRoot:string;chain:string[]};
 }
-export interface AssetQuery { view?:'materials'|'projects'|'all'|'manual'; search?:string; category?:string; group?:string; avatar?:string; favorite?:boolean; status?:string; sort?:'name'|'recent'|'size'|'relevance'|'added'|'added-asc'|'modified'|'modified-asc'; offset?:number; limit?:number;collectionId?:string;tag?:string;author?:string;hasCover?:boolean;untagged?:boolean;addedAfter?:string;addedBefore?:string }
+export interface AssetQuery {
+  kind?:Exclude<AssetKind,'unity-project'>;
+  exclude?:string;
+  addedWithinDays?:1|7|30;
+  view?:'materials'|'projects'|'all'|'manual'; search?:string; category?:string; group?:string; avatar?:string; favorite?:boolean; status?:string; sort?:'name'|'recent'|'size'|'relevance'|'added'|'added-asc'|'modified'|'modified-asc'; offset?:number; limit?:number;collectionId?:string;tag?:string;author?:string;hasCover?:boolean;untagged?:boolean;addedAfter?:string;addedBefore?:string }
 export interface LibraryCollection {id:string;name:string;kind:'manual'|'smart';assetIds?:string[];query?:AssetQuery;createdAt:string;updatedAt:string}
 export interface CollectionInput {id?:string;name:string;kind:'manual'|'smart';query?:AssetQuery}
 export interface TagSummary {name:string;count:number;aliases:string[]}

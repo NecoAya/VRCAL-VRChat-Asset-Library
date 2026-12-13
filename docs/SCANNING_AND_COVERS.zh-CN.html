@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>扫描、素材目录与本地封面指南</title><style>
  :root{color-scheme:light;--ink:#18262c;--muted:#596b74;--line:#d9e2e7;--accent:#056894}*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}header{padding:28px 5vw;background:#12232c;color:#fff;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header span{color:#a7d4e6;font-size:14px}.layout{max-width:1360px;margin:36px auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:0 26px}nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13px}nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 12px;border-left:2px solid var(--line)}nav a:hover{color:var(--accent);border-color:var(--accent)}main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px;min-width:0}h1{font-size:30px;line-height:1.45;margin:0 0 20px}h2{font-size:23px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}h3{font-size:18px;margin-top:30px}a{color:var(--accent);text-underline-offset:3px}p{margin:16px 0}li{margin:8px 0}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;line-height:1.7}th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}th{background:#eaf3f7}tr:nth-child(even) td{background:#f8fafb}code{font-size:.91em;background:#edf2f5;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}figure{margin:24px 0}img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}figcaption{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}footer{font-size:13px;color:var(--muted);margin-top:40px;border-top:1px solid var(--line);padding-top:18px}@media(max-width:850px){.layout{display:block;padding:0 12px;margin:16px auto}nav{position:static;max-height:none;margin:0 0 18px;display:flex;flex-wrap:wrap}nav a{padding:5px 10px}main{padding:22px}h1{font-size:25px}}@media print{body{background:white;font-size:11pt}header,nav{display:none}.layout{display:block;margin:0;padding:0}main{padding:0;border:0}h2,h3{break-after:avoid}tr,figure{break-inside:avoid}a{color:inherit}}
- </style><header><strong>VRCAL · 使用说明</strong><span>1.4.0-preview.15 · 本地报告与使用说明</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">素材目录和应用资料库有什么区别</a><a href="#section-3">哪些包和图片可以配对</a><a href="#section-4">扫描目录与手动添加有什么不同</a><a href="#section-5">封面优先级和导入范围</a><a href="#section-6">升级后为何要刷新一次</a><a href="#section-7">如果实际磁盘名称或位置发生变化</a><a href="#section-8">深层目录与读取上限（preview.15）</a></nav><main><h1 id="section-1">扫描、素材目录与本地封面指南</h1>
-<p>适用版本：<strong>1.4.0-preview.11</strong>。先分清原素材放在哪里，再选择扫描范围；封面只是应用中的展示，不需要移动原包或图片。</p>
+ </style><header><strong>VRCAL · 使用指南</strong><span>1.5.0-preview.1</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">素材目录和应用资料库有什么区别</a><a href="#section-3">哪些包和图片可以配对</a><a href="#section-4">拖一个包进来，为什么没找到旁边的图片？</a><a href="#section-5">已经配对了，为什么显示的是另一张图？</a><a href="#section-6">图片已经单独显示成卡片了，怎么处理？</a><a href="#section-7">名称或位置看起来变了，怎么确认？</a><a href="#section-8">找不到深层子文件夹怎么办？</a></nav><main><h1 id="section-1">扫描、素材目录与本地封面指南</h1>
+<p>想让 <strong>鸭鸭.rar</strong> 用旁边的 <strong>鸭鸭.png</strong> 作封面？把这两个文件一起拖入素材库，或添加它们所在的文件夹，再点 <strong>刷新素材</strong>。要集中找出还缺图的卡片，在预览版点 <strong>筛选 → 尚无封面</strong>。</p>
 <h2 id="section-2">素材目录和应用资料库有什么区别</h2>
 <div class="table-scroll"><table><thead><tr><th>位置</th><th>保存什么</th><th>示例</th></tr></thead><tbody>
 <tr><td>素材目录</td><td>你下载的 ZIP、RAR、7z、Unitypackage、模型、图片和商品文件夹</td><td><code>D:\VRC素材</code></td></tr>
@@ -22,37 +22,17 @@
 <tr><td><code>鸭鸭.rar</code>、<code>cover.png</code> 或 <code>body_normal.png</code></td><td>不把通用封面名或普通贴图猜作该包封面</td></tr>
 <tr><td><code>A\鸭鸭.rar</code>、<code>B\鸭鸭.png</code></td><td>不跨目录配对</td></tr>
 </tbody></table></div>
-<p>名称比较使用 Unicode NFKC 和大小写归一；若归一后存在不同原始包名冲突，拒绝猜测。例如同目录有 <code>Dress.zip</code> 和 <code>dress.rar</code> 时，不能仅凭归一后的名字决定图片归属。不会改写实际文件名。</p>
-<p>可识别的末尾封面后缀包括 <code>cover</code>、<code>preview</code>、<code>previewimage</code>、<code>thumbnail</code>、<code>封面</code>、<code>预览</code>、<code>サムネイル</code>，前面必须有空格、下划线、连字符或点。精确同名优先于封面后缀；同等匹配程度的多张图片依次优先 PNG、JPG、JPEG、WebP、GIF、BMP。仅名称相似、不同版本或不同角色的图片不会套用。</p>
-<p>商品文件夹、Unity 工程、辅助材质树仍按原有目录边界识别。本地封面配对不表示会将商品文件夹里的所有图片拆成单独素材；未与包配对的独立图片、贴图也不会仅因扩展名相同而被一概隐藏。</p>
-<h2 id="section-4">扫描目录与手动添加有什么不同</h2>
-<p>添加素材文件夹并刷新时，可以在该已授权目录范围内发现同目录包和图片。扫描不为封面跨到父目录或其他目录。</p>
-<p>手动添加一个包或一张图片时，<strong>不枚举父目录查找邻居</strong>。例如只添加 <code>鸭鸭.rar</code>，旁边未授权的 <code>鸭鸭.png</code> 不会被顺带读取。同次明确选中包与图片时，可以在这两个已授权文件之间配对。</p>
-<p>完整 <strong>刷新素材</strong> 时，如果同目录的包和图片两个精确文件路径都已经分别登记为手动文件来源，也可在这个已授权集合内配对；不要求当初必须同一次添加。只登记包文件、未登记图片时，刷新仍不会为它扩读父目录。移除来源或取消的扫描不会因此取得额外读取授权。</p>
-<h2 id="section-5">封面优先级和导入范围</h2>
-<p>图库依次采用 <strong>人工设置的封面 → 已关联商品封面 → 本地预览图</strong>。新配对的图片属于本地预览，不覆盖人工选择，不确认 BOOTH 等商品来源，也不证明购买或适配。</p>
-<p>应用只把读取到的封面缓存到资料库，原图和包留在原位置。不将图片塞入压缩包，不把图片加入包的 Unity 导入成员。需要导入的原素材仍按具体导入操作单独预览和确认。</p>
-<h2 id="section-6">升级后为何要刷新一次</h2>
-<p>旧版本可能已经给 <code>鸭鸭.rar</code> 和 <code>鸭鸭.png</code> 各建了一张卡片。升级到 preview.11 后点击一次 <strong>刷新素材</strong>，可在本次成功配对和读取封面的范围内整理这些旧记录。</p>
-<ul>
-<li>新发现的配对图片不单独建卡。</li>
-<li>旧配对图片没有人工资料、没有集合或关联引用时，退出商品列表与匹配队列。原记录编号及备份仍保留，不删除原图，也不占用户的「已隐藏素材」列表。</li>
-<li>旧图片已有人工标题、备注、标签、分类、手动封面、收藏、来源或排除等信息，或被集合、关联记录引用时，继续保留卡片，避免藏起用户资料。</li>
-<li>没有成功配对的独立图片和贴图继续按原有扫描规则处理；文件名含版本、角色或用途差异时，不为减少卡片强行合并。</li>
-</ul>
-<p>有人工资料的图片仍然可见属于保护行为。无需清空标注、重新确认商品或删除原图来消除它。若封面没有显示，先检查是否已有更高优先级封面、包图是否同目录同名、两个路径是否均在授权范围，以及图片格式与大小。</p>
-<h2 id="section-7">如果实际磁盘名称或位置发生变化</h2>
-<p>扫描不应改变原文件的名称或位置。本轮截图中的包与封面拆成两张卡片已纳入回归，合成源文件的名称、路径、大小、修改时间和哈希也已核对。普通扫描直接改名或移动的情况仍未复现，不将实际磁盘变化归为仅界面排序，也不把本次封面修复当作其最终结论。</p>
-<p>本轮针对已复现条件加固素材与资料库／备份的双向目录边界，使用独占随机临时文件、文件身份核对和多硬链拒绝，并补强队列、位置记录与百度任务保存。这些修复不等于已证明用户此次磁盘变化已经解决。</p>
-<p>若再次发生，请保留以下线索：</p>
-<ol>
-<li>应用版本、执行时间与当时操作，例如刷新、手动添加、修改保存位置或下载。</li>
-<li>资源管理器中的变化前后完整路径和文件名，以及脱敏截图；区分实际磁盘路径和应用显示标题。</li>
-<li>应用资料库、备份和素材来源的路径关系。不要上传凭证、付费素材、私人分享链接或整份资料库。</li>
-</ol>
-<p>先保留现状和备份，避免反复扫描、改名或搬动文件覆盖线索；目录重叠提示也不需要靠删除文件解决。反馈入口见项目 <a href="https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/issues/new/choose">Issues</a>，涉及隐私或安全的信息按<a href="../SECURITY.md">安全报告说明</a>私下提供。</p>
-<p><a href="RELEASE_1.4.0-preview.11.zh-CN.md">preview.11 更新说明</a> · <a href="USER_AGREEMENT.zh-CN.md">用户协议与使用说明</a> · <a href="PRIVACY.zh-CN.md">隐私说明</a> · <a href="WORK_PLAN_20261024.zh-CN.md">总计划</a></p>
-<h2 id="section-8">深层目录与读取上限（preview.15）</h2>
+<p>如果图片有好几张，优先选文件名完全相同的那张。也可以在末尾用空格、下划线、连字符或点，接上 cover、preview、previewimage、thumbnail、封面、预览或 サムネイル。同等条件下优先用 PNG，其次是 JPG、JPEG、WebP、GIF、BMP。</p>
+<p>同一个目录有 Dress.zip 和 dress.rar 时，一张同名图片可能对应好几个包。遇到这种情况，点卡片详情里的 <strong>更换封面</strong> 自己指定图片。</p>
+<h2 id="section-4">拖一个包进来，为什么没找到旁边的图片？</h2>
+<p>单独添加一个文件时，应用只读你选中的文件。可以再把同名图片拖进来，点 <strong>刷新素材</strong>。如果这个目录里还有很多同名的包和图，直接添加整个目录会更快。</p>
+<h2 id="section-5">已经配对了，为什么显示的是另一张图？</h2>
+<p>图库按 <strong>你手动选的封面 → 商品封面 → 本地图片</strong> 的顺序显示。原图和压缩包都留在原处，封面图不会随压缩包一起导入 Unity。</p>
+<h2 id="section-6">图片已经单独显示成卡片了，怎么处理？</h2>
+<p>点一次 <strong>刷新素材</strong>。配对成功后，普通封面图会从图库和匹配队列里收起，原图留在磁盘上。标过名称、标签或备注，收藏过，加入过集合，或有关联记录的图片会保留自己的卡片。只想收起其中一张，可以右键点 <strong>从资料库隐藏</strong>。</p>
+<h2 id="section-7">名称或位置看起来变了，怎么确认？</h2>
+<p>右键卡片点 <strong>打开所在文件夹</strong>，看资源管理器里的完整路径。卡片可以显示商品名或手动标题，扫描本身保留原文件名。如果磁盘上的文件真的变了，先暂停刷新和同步，保存出现问题前后的路径和操作步骤。反馈时请遮住账号和私人目录名，保留文件扩展名及文件夹层级。</p>
+<h2 id="section-8">找不到深层子文件夹怎么办？</h2>
 <p>扫描不再按固定层数跳过分类目录、压缩包或 Unity 工程，素材详情的文件列表同步支持深层子目录。升级后刷新已登记素材来源即可补读。商品内部文件夹仍可能整体合成一张卡片；查看卡片的文件列表可找到其中的包和文件，不需要把模型、贴图都拆开。</p>
 <p>保留每轮目录识别/遍历的工作数量上限、单个商品最多 5000 个目录项、文件列表最多 2000 项等限制；达到限制会提示未完成读取，可选择更具体的目录继续。压缩包内容另有条数、大小、超时及格式限制；成功登记压缩包不等于能够完整解析每一种压缩格式。目录链接、Unity 缓存及不可读路径不会强行进入。</p>
-<p>在改模工作台加入外部工程时，可点击“添加工程”或直接拖入工程根目录；不必先搬到素材来源。工程根目录须同时含 Assets、Packages、ProjectSettings。</p><footer>离线文档，无统计脚本。截图为隔离资料库中的实际应用界面。功能与验证边界详见正文。</footer></main></div></html>
+<p>在改模工作台加入外部工程时，可点击“添加工程”或直接拖入工程根目录；不必先搬到素材来源。工程根目录须同时含 Assets、Packages、ProjectSettings。</p><footer>在 VRCAL 主界面按 F1，离线查找操作步骤。</footer></main></div></html>

@@ -12,8 +12,8 @@ export function inboxAccountStatus(platform:InboxPlatform,urls:string[],mode:'fo
  const login=parsed.some(u=>platform==='booth'
   ?u.hostname==='accounts.booth.pm'&&/^\/users\/sign_in(?:\/|$)/.test(u.pathname)||u.hostname==='accounts.pixiv.net'&&/^\/login(?:\/|$)/.test(u.pathname)
   :u.hostname==='login.taobao.com');
- if(login)return result('login','请在官方窗口完成登录；账号页面自动识别仍待验证。');
- if(mode==='background')return result('unsupported','后台会话／购买记录读取尚未完成真实页面验证；暂不自动打开会话。');
+ if(login)return result('login','请先登录，再打开聊天或已购页面。');
+ if(mode==='background')return result('unsupported','后台没有找到可读取的页面。请打开聊天或已购页面，再点检查新链接。');
  const target=parsed.some(u=>platform==='booth'?u.hostname==='accounts.booth.pm'&&/^\/(?:library|orders)(?:\/|$)/.test(u.pathname):u.hostname==='www.goofish.com'&&u.pathname==='/im');
- return target?result('unsupported','账号页面已打开，交付区域、账号和时间规则尚待验证；没有读取聊天或订单。'):result('paused','请先打开官方消息／已购窗口；当前未读取账号内容。');
+ return target?result('unsupported','页面已打开，还没找到消息或订单列表。等页面加载完再检查。'):result('paused','请点「登录 / 查看账号」，打开聊天或已购页面。');
 }

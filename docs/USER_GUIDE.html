@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VRCAL 使用指南 · Windows x64</title><style>
+ :root{color-scheme:light;--ink:#18262c;--muted:#596b74;--line:#d9e2e7;--accent:#056894}*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}header{padding:28px 5vw;background:#12232c;color:#fff;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header span{color:#a7d4e6;font-size:14px}.layout{max-width:1360px;margin:36px auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:0 26px}nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13px}nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 12px;border-left:2px solid var(--line)}nav a:hover{color:var(--accent);border-color:var(--accent)}main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px;min-width:0}h1{font-size:30px;line-height:1.45;margin:0 0 20px}h2{font-size:23px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}h3{font-size:18px;margin-top:30px}a{color:var(--accent);text-underline-offset:3px}p{margin:16px 0}li{margin:8px 0}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;line-height:1.7}th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}th{background:#eaf3f7}tr:nth-child(even) td{background:#f8fafb}code{font-size:.91em;background:#edf2f5;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}figure{margin:24px 0}img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}figcaption{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}footer{font-size:13px;color:var(--muted);margin-top:40px;border-top:1px solid var(--line);padding-top:18px}@media(max-width:850px){.layout{display:block;padding:0 12px;margin:16px auto}nav{position:static;max-height:none;margin:0 0 18px;display:flex;flex-wrap:wrap}nav a{padding:5px 10px}main{padding:22px}h1{font-size:25px}}@media print{body{background:white;font-size:11pt}header,nav{display:none}.layout{display:block;margin:0;padding:0}main{padding:0;border:0}h2,h3{break-after:avoid}tr,figure{break-inside:avoid}a{color:inherit}}
+ </style><header><strong>VRCAL · 使用指南</strong><span>1.5.0-preview.1</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">第一次打开，文件夹怎么选？</a><a href="#section-3">刚下载了一件衣服，怎样加进来？</a><a href="#section-4">忘了文件名，怎么找上周那条裙子？</a><a href="#section-5">两件衣服看起来很像，怎么比？</a><a href="#section-6">怎么保存常用筛选，给角色建衣柜？</a><a href="#section-7">封面不对、没匹配到商品怎么办？</a><a href="#section-8">收藏、标签和批量整理怎么用？</a><a href="#section-9">隐藏、移除和删除有什么区别？</a><a href="#section-10">不开 Unity 能预览衣服吗？</a><a href="#section-11">BOOTH、闲鱼和网盘怎么下载？</a><a href="#section-12">模型和材质分成两个 ZIP，怎么放到一起？</a><a href="#section-13">怎么查看工程里的商品，或导入到角色？</a><a href="#section-14">找新衣服或排查 Unity 报错</a><a href="#section-15">换电脑、升级或资料库打不开怎么办？</a><a href="#section-16">常用快捷键</a></nav><main><h1 id="section-1">VRCAL 使用指南 · Windows x64</h1>
+<h2 id="section-2">第一次打开，文件夹怎么选？</h2>
+<p>VRCAL 把电脑上的 VRChat 衣服、模型和工具显示成卡片。你可以先离线整理，用到工程导入时再打开 Unity。</p>
+<ol>
+<li>用目录版时，先把整个 Folder.zip 解压到一个新文件夹，双击里面的 <strong>VRC素材库.exe</strong>。单文件版可以直接打开。</li>
+<li>第一次启动，选一个 C 盘以外的文件夹，例如 <strong>D:\整理记录</strong>。应用在里面建一个 VRChatAssetLibrary 文件夹，保存封面、标签和设置。</li>
+<li>等应用重新打开，把存着衣服和模型的文件夹拖到 <strong>全部素材</strong>。看到卡片就可以开始搜索。</li>
+<li>左上角的问号能打开这份指南。在主界面也可以按 <strong>F1</strong>。</li>
+</ol>
+<p>素材、整理记录、备份各放一个文件夹。比如 D:\衣服、D:\整理记录、D:\备份，三个文件夹并排放，互相不要嵌套。</p>
+<h2 id="section-3">刚下载了一件衣服，怎样加进来？</h2>
+<p>把文件夹、ZIP、RAR、7z 或 unitypackage 直接拖进素材库。也可以点 <strong>手动添加素材</strong> 选择文件夹。只读取你这次加进来的内容，适合刚下完一件衣服的时候。</p>
+<p>如果经常往同一个文件夹放东西，打开 <strong>设置与备份 → 素材位置 → 添加素材文件夹</strong>，选择最外层目录。以后从别处下载文件放进去，点 <strong>刷新素材</strong> 就能一起更新各层子文件夹。</p>
+<p>想知道文件放在哪儿，右键卡片，点 <strong>打开所在文件夹</strong>。扫描、搜索和添加标签都会保留原文件的位置和名称。</p>
+<h2 id="section-4">忘了文件名，怎么找上周那条裙子？</h2>
+<ol>
+<li>在 <strong>全部素材</strong> 搜索框里输入 <strong>礼裙 Airi</strong>。空格表示两个词都要找到，可以分别出现在名称、作者、说明、适配角色、标签或备注中。</li>
+<li>点 <strong>筛选 → 近 7 天入库</strong>，文件类型选 <strong>压缩包</strong>。这里按加入资料库的日期筛选，今天算一天。</li>
+<li>想去掉试用包，在 <strong>排除关键词</strong> 填 <strong>试用 旧版</strong>。任意一个词出现，整张卡片都会被排除。英文短语可以用英文双引号括起来。</li>
+<li>点 <strong>查看</strong> 回到图库。结果太少时，点条件旁的 <strong>×</strong> 去掉一项。点 <strong>全部清除</strong> 会连搜索词一起清空。</li>
+</ol>
+<p>文件类型看卡片和合并显示的本地文件。要找压缩包里面的 FBX，点卡片，再打开 <strong>文件列表</strong>。指定起止日期时，两天都算在内。</p>
+<h2 id="section-5">两件衣服看起来很像，怎么比？</h2>
+<ol>
+<li>勾选卡片左上角的小方框，选 <strong>2 到 4 件</strong>，点上方的 <strong>对比素材</strong>。</li>
+<li>先看封面。看 <strong>本地适配</strong> 可以知道本地识别到或你手动标过哪些角色。<strong>商品页列出的角色</strong> 是作者提供的范围。横线表示还没有这项信息。</li>
+<li>打开 <strong>只看不同项</strong>，对比标签、备注、文件名和位置。列太多时可以左右滚动。</li>
+<li>点 <strong>3D 预览</strong> 看模型，或点 <strong>查看详情</strong> 回到选中的卡片。按 <strong>Esc</strong> 关闭对比，刚才勾选的素材还在。</li>
+</ol>
+<h2 id="section-6">怎么保存常用筛选，给角色建衣柜？</h2>
+<p>想随时看到最近的新衣服，先选 <strong>服装</strong> 和角色，再点 <strong>筛选 → 近 7 天入库</strong>。回到图库，点筛选旁的爱心，输入名字并保存。下次展开 <strong>集合与智能视图</strong> 打开它，日期会跟着当天变化。临时去掉筛选条件后，重新打开这个智能视图就能恢复保存时的条件。</p>
+<p>想自己挑一套搭配，勾选衣服、鞋子和发饰，点 <strong>加入集合</strong>。还没建集合时，先在左侧 <strong>集合与智能视图 → 新建集合</strong> 取个名字。同一件衣服能放进多个集合，从集合移除后，衣服还在素材库。</p>
+<h2 id="section-7">封面不对、没匹配到商品怎么办？</h2>
+<ol>
+<li>打开 <strong>联网</strong>，点 <strong>在线补全</strong>。应用用商品编号、文件名等信息查找 BOOTH 商品。候选有好几个时，打开左侧 <strong>匹配确认</strong>。</li>
+<li>对照作者和封面，找到正确商品后点 <strong>使用此商品</strong>。想自己找，可以在内置 BOOTH 搜索，打开商品页点 <strong>应用此商品</strong>。</li>
+<li>选错了，点 <strong>撤回来源</strong>。要重新找，右键素材选 <strong>强制重新匹配</strong>。暂时不想找就点 <strong>跳过自动匹配</strong>，以后到 <strong>手动归类</strong> 处理。</li>
+<li>只想用自己的图，点详情里的 <strong>更换封面</strong>。同一文件夹里的同名图片也可以当封面，例如 礼裙.zip 和 礼裙.png。把整个文件夹加入后刷新一次。</li>
+</ol>
+<p>想集中处理空白卡片，点 <strong>筛选 → 尚无封面</strong>。想一边看本地图片一边挑商品，在 <strong>设置与备份 → 匹配确认</strong> 打开本地图片对照。</p>
+<h2 id="section-8">收藏、标签和批量整理怎么用？</h2>
+<p>卡片上的爱心会把这一件放进 <strong>我的收藏</strong>。标签适合记颜色、季节或风格，比如黑色、冬装、哥特。以后搜这些词就能找到。</p>
+<p>一次整理多件时，勾选卡片，再点 <strong>批量标签</strong> 或 <strong>修改分类</strong>。按住 Shift 点击另一张卡片可以连续选择。需要统一两个叫法时，去 <strong>标签管理</strong> 合并标签或设置别名。</p>
+<p>刚改错了标签，可用 <strong>撤销整理</strong>。它只撤销整理记录，无法从回收站找回文件。</p>
+<h2 id="section-9">隐藏、移除和删除有什么区别？</h2>
+<p><strong>隐藏</strong> 适合暂时不想看到的单件素材。右键点 <strong>从资料库隐藏</strong>。要找回来，打开左侧 <strong>已隐藏素材</strong>，按名称或路径搜索，再恢复显示。</p>
+<p><strong>移除位置</strong> 适合整个文件夹不再扫描。打开 <strong>设置与备份 → 素材位置</strong>，勾选几项或全选，再点 <strong>移除所选</strong>。文件还在磁盘上，重新添加原位置能沿用标注。</p>
+<p><strong>删除</strong> 会把原文件移到 Windows 回收站。选的是文件夹时，里面的内容也会一起移动。确认前先看清路径。误删后先去系统回收站还原，再回到应用刷新素材。</p>
+<h2 id="section-10">不开 Unity 能预览衣服吗？</h2>
+<p>右键素材选 <strong>3D 预览</strong>，选择衣服的模型文件。旋转视角看正背面。想对照身高，点 <strong>添加角色看上身参考</strong>，选本地角色和模型，再调整衣服的位置、大小。</p>
+<p><strong>渲染比例</strong> 控制画面清晰度。卡顿时调低它，衣服的实际尺寸保持不变。这里只能看静态试穿效果。动作、布料物理、材质效果和穿模要在 Unity 中检查。</p>
+<p>找不到模型时，先看文件列表里有没有 FBX 等模型文件。如果只有贴图，请再添加对应的模型包。</p>
+<h2 id="section-11">BOOTH、闲鱼和网盘怎么下载？</h2>
+<p>在 <strong>BOOTH 账号与下载</strong> 登录，选好保存位置，从内置 BOOTH 页面下载。能确定商品来源时，应用会把商品资料和本地文件关联起来。</p>
+<p>在 <strong>待下载链接</strong> 打开识别，保留闲鱼聊天或 BOOTH 已购窗口。时间或提取码不清楚的链接会放到待核对列表。没找到链接时，可以直接复制卖家发来的整段分享文字。</p>
+<ol>
+<li>在 <strong>百度网盘与云端素材</strong> 登录，把分享文字粘贴到输入框。链接已带提取码就留空。</li>
+<li>点 <strong>读取分享文件</strong>。进入对应文件夹，勾选模型包和材质包，再点 <strong>下载所选</strong>。</li>
+<li>如果一直没开始，点 <strong>查看下载页面／验证</strong>，在官方页面完成验证。百度要求用客户端的文件要在客户端里下载。</li>
+</ol>
+<h2 id="section-12">模型和材质分成两个 ZIP，怎么放到一起？</h2>
+<p>在百度网盘的 <strong>下载记录</strong> 里勾选同一件衣服的两个 ZIP，点 <strong>解压所选并入库</strong>。应用会新建一个素材目录，每个 ZIP 放一个子目录。完成后直接去素材库找。</p>
+<p>以后想省一步，可以启用 <strong>下载完成后自动解压 ZIP 并入库</strong>。原包默认保留。如果勾选成功后回收原包，解压和入库都成功后，原 ZIP 会移到系统回收站。</p>
+<h2 id="section-13">怎么查看工程里的商品，或导入到角色？</h2>
+<ol>
+<li>把含 Assets、Packages 和 ProjectSettings 的工程文件夹拖进 <strong>改模工作台</strong>。也可以在 <strong>工程与成品</strong> 点 <strong>添加工程</strong>。</li>
+<li>选中工程，点 <strong>读取工程内商品</strong>，查看已识别的商品。想确认角色正在穿什么，到 Unity 层级里展开角色。</li>
+<li>回到素材库，右键素材，点 <strong>导入到工程</strong>。核对目标工程、角色和文件。确认后会写入这个工程。遇到 Unity 导入窗口时在里面选好文件并确认。</li>
+<li>在导入记录看 <strong>导入后的 Assets 位置</strong>。如果列表不全，在 Unity 的 Assets 里搜索文件名。</li>
+<li>装了 Modular Avatar（MA）并启用装配时，选择角色和衣服的预制件。装配后，衣服出现在角色层级最后。检查效果再保存场景。刚装错可以用 Unity 撤销。</li>
+</ol>
+<h2 id="section-14">找新衣服或排查 Unity 报错</h2>
+<p>在 <strong>AI 找素材</strong> 写下想要的款式和角色名，选 BOOTH 或已开启的闲鱼。没有密钥时可以先用关键词搜索。用网页 AI 时，请在应用内登录、发送需求，再用回答搜索商品。</p>
+<p>遇到红色报错，先在 <strong>Unity 报错</strong> 选工程，看第一条错误和本地建议。需要时再去 <strong>设置与备份</strong> 开启 AI 解释。使用自定义服务时，密钥和勾选的文本会发到你填写的地址，请先核对服务商。</p>
+<h2 id="section-15">换电脑、升级或资料库打不开怎么办？</h2>
+<ol>
+<li>在 <strong>设置与备份 → 备份与恢复</strong> 选择备份位置，点 <strong>导出备份</strong>。备份含标签、备注、收藏、集合、设置和封面。衣服、模型、Unity 工程请另外复制，账号需要重新登录。</li>
+<li>升级时先关闭旧版。目录版解压到新文件夹，运行新版。若问你资料库保存位置，选择原 VRChatAssetLibrary 的上一级文件夹。</li>
+<li>资料库读不到时，检查移动硬盘盘符和剩余空间。盘接好后点 <strong>重试原位置</strong>。挪过资料库时点 <strong>重新定位已有资料库</strong>，跟随窗口选择原库。</li>
+<li>只有备份时，在 <strong>设置与备份 → 恢复备份（合并）</strong> 选择备份文件。再把原素材文件夹加回来，刷新素材。</li>
+</ol>
+<h2 id="section-16">常用快捷键</h2>
+<ul>
+<li><strong>Ctrl + F</strong> 把光标放进图库搜索框。</li>
+<li><strong>方向键</strong> 移到旁边的卡片。<strong>空格</strong> 勾选，<strong>Enter</strong> 看详情。</li>
+<li><strong>Ctrl + A</strong> 选中图库当前已加载的卡片。还有更多时先点 <strong>加载更多</strong>。</li>
+<li><strong>Esc</strong> 在图库取消选择，或关闭当前弹窗。</li>
+<li><strong>Ctrl + 滚轮</strong> 调整界面大小。右上角 <strong>外观</strong> 可切换主题和语言。</li>
+<li><strong>F1</strong> 在主界面打开指南。</li>
+</ul><footer>在 VRCAL 主界面按 F1，离线查找操作步骤。</footer></main></div></html>
