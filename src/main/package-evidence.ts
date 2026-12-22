@@ -91,7 +91,7 @@ function shopKeys(value:string){
     return [key(part),...(key(plain).length>=3?[key(plain)]:[])];
   }).filter(Boolean);
 }
-function sameShop(h:PackageIdentity,p:ProductCandidate){
+export function sameShop(h:PackageIdentity,p:ProductCandidate){
   const keys=shopKeys(h.author);
   return [p.author,...(p.authorAliases??[])].some(a=>a&&shopKeys(a).some(v=>keys.includes(v)));
 }

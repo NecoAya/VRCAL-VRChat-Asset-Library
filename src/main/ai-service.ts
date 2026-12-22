@@ -1,4 +1,7 @@
 import path from 'node:path';
+import type {AssetRecord} from '../shared/contracts';
+import type {AiMatchingRecord} from '../shared/ai-contracts';
+import {matchingClues,parseMatchTerms} from './ai-matching';
 import {createHash, randomUUID} from 'node:crypto';
 import {AI_CONSENT_VERSION, type AiClassificationInput, type AiClassificationRecord, type AiDiagnosticInput, type AiDiagnosticRecord, type AiErrorCode, type AiPublicState, type AiRunResult, type AiSettingsUpdate} from '../shared/ai-contracts';
 import {AiSettings, aiEndpoint, isAiProvider, readAiJson, writeAiJson, type AiCipher} from './ai-settings';
@@ -12,8 +15,8 @@ export interface AiServiceOptions {
   now?: () => number;
   timeoutMs?: number;
 }
-type Kind = 'classification' | 'diagnostic' | 'discovery';
-type RecordResult = AiClassificationRecord | AiDiagnosticRecord | import("../shared/discovery").DiscoveryAiRecord;
+type Kind = 'classification' | 'diagnostic' | 'discovery' | 'matching';
+type RecordResult = AiMatchingRecord | AiClassificationRecord | AiDiagnosticRecord | import("../shared/discovery").DiscoveryAiRecord;
 const recordId=(r:RecordResult)=>"assetId" in r?r.assetId:"projectId" in r?r.projectId:r.searchId;
 type CacheEntry = {kind: Kind; key: string; record: RecordResult};
 type Usage = {schemaVersion: 1; day: string; calls: number; recent: number[]};
@@ -42,6 +45,7 @@ export class AiService {
   private usage: Usage;
   private storageError=false;
   private active = new Map<string,AbortController>();
+  private matchingNotice?:string;
   private closed=false;
   constructor(private readonly options: AiServiceOptions) {
     this.settings=new AiSettings(options.dataDir,options.cipher);
@@ -74,11 +78,12 @@ export class AiService {
   }
   async getState(): Promise<AiPublicState> {
     const s=this.settings.settings,status=this.settings.keyStatus();
-    return {enabled:s.enabled,classificationEnabled:s.classificationEnabled,diagnosticsEnabled:s.diagnosticsEnabled,discoveryEnabled:s.discoveryEnabled,provider:s.provider,model:s.model,customProtocol:s.customProtocol,customBaseUrl:s.customBaseUrl,qwenWorkspaceId:s.qwenWorkspaceId,dailyCallLimit:s.dailyCallLimit,callsToday:this.currentUsage().calls,consentVersion:s.consentVersion,keyConfigured:status==='configured',keyStatus:status,encryptionAvailable:this.settings.encryptionAvailable(),busy:this.active.size>0,...(this.settings.error||this.storageError?{error:this.settings.error??errors.storage}:{})};
+    return {enabled:s.enabled,classificationEnabled:s.classificationEnabled,diagnosticsEnabled:s.diagnosticsEnabled,discoveryEnabled:s.discoveryEnabled,matchingEnabled:s.matchingEnabled,...(this.matchingNotice?{matchingNotice:this.matchingNotice}:{}),provider:s.provider,model:s.model,customProtocol:s.customProtocol,customBaseUrl:s.customBaseUrl,qwenWorkspaceId:s.qwenWorkspaceId,dailyCallLimit:s.dailyCallLimit,callsToday:this.currentUsage().calls,consentVersion:s.consentVersion,keyConfigured:status==='configured',keyStatus:status,encryptionAvailable:this.settings.encryptionAvailable(),busy:this.active.size>0,...(this.settings.error||this.storageError?{error:this.settings.error??errors.storage}:{})};
   }
   async updateSettings(patch: AiSettingsUpdate): Promise<AiPublicState> {
     if(this.closed)throw new Error(errors.cancelled);
     this.settings.configure(patch);
+    this.matchingNotice=undefined;
     // Reconfiguring consent/provider/key invalidates authorization for any previous in-flight request.
     for(const controller of this.active.values())controller.abort();
     return this.getState();
@@ -94,6 +99,22 @@ export class AiService {
     const prepared=prepareDiagnosticInput(input);
     if(!prepared.excerpt)return failure('invalid-input');
     return this.run('diagnostic',input.projectId,prepared,requestId) as Promise<AiRunResult<AiDiagnosticRecord>>;
+  }
+  async matchingQueries(asset:AssetRecord,signal:AbortSignal):Promise<string[]> {
+    if(signal.aborted||!this.settings.settings.enabled||!this.settings.settings.matchingEnabled)return [];
+    const input=matchingClues(asset);if(!input)return [];
+    const id=randomUUID(),cancel=()=>this.cancel(id);
+    signal.addEventListener('abort',cancel,{once:true});
+    try{
+      const result=await this.run('matching',asset.id,input,id) as AiRunResult<AiMatchingRecord>;
+      if(signal.aborted||this.closed)return [];
+      if(!result.ok){
+        if(result.code!=='cancelled')this.matchingNotice=result.message;
+        return [];
+      }
+      this.matchingNotice=result.record.suggestion.queries.length?undefined:'线索不足，AI 没有给出额外检索词。';
+      return result.record.suggestion.queries;
+    }finally{signal.removeEventListener('abort',cancel)}
   }
   async planSearch(description:string,avatar:string,requestId:string):Promise<AiRunResult<import('../shared/discovery').DiscoveryAiRecord>> {
     if(typeof description!=='string'||!description.trim()||description.length>600||typeof avatar!=='string'||avatar.length>80)return failure('invalid-input');
@@ -124,12 +145,12 @@ export class AiService {
   private parseCacheEntry(value:unknown):CacheEntry|null {
     try {
       const e=value as CacheEntry;
-      if(!e||(e.kind!=='classification'&&e.kind!=='diagnostic'&&e.kind!=='discovery')||typeof e.key!=='string'||!/^[a-f0-9]{64}$/.test(e.key))return null;
+      if(!e||(e.kind!=='classification'&&e.kind!=='diagnostic'&&e.kind!=='discovery'&&e.kind!=='matching')||typeof e.key!=='string'||!/^[a-f0-9]{64}$/.test(e.key))return null;
       const p=e.record?.provenance;
-      if(!p||!isAiProvider(p.provider)||typeof p.model!=='string'||!/^[a-z0-9][a-z0-9._\/:-]{0,99}$/i.test(p.model)||p.schemaVersion!==1||!/^[a-f0-9]{64}$/.test(p.inputHash)||!Number.isFinite(p.generatedAt)||p.generatedAt<0||p.inputScope!==(e.kind==='classification'?'public-text-and-filename':e.kind==='diagnostic'?'redacted-unity-errors':'search-description'))return null;
+      if(!p||!isAiProvider(p.provider)||typeof p.model!=='string'||!/^[a-z0-9][a-z0-9._\/:-]{0,99}$/i.test(p.model)||p.schemaVersion!==1||!/^[a-f0-9]{64}$/.test(p.inputHash)||!Number.isFinite(p.generatedAt)||p.generatedAt<0||p.inputScope!==(e.kind==='classification'?'public-text-and-filename':e.kind==='diagnostic'?'redacted-unity-errors':e.kind==='matching'?'matching-clues':'search-description'))return null;
       const provenance={provider:p.provider,model:p.model,generatedAt:p.generatedAt,inputHash:p.inputHash,schemaVersion:1 as const,inputScope:p.inputScope};
       const id=recordId(e.record);if(!localId(id))return null;
-      const record=e.kind==='classification'?{assetId:id,suggestion:parseClassification(e.record.suggestion),provenance}:e.kind==='diagnostic'?{projectId:id,suggestion:parseDiagnostic(e.record.suggestion),provenance}:{searchId:id,suggestion:parseDiscovery(e.record.suggestion),provenance};
+      const record=e.kind==='classification'?{assetId:id,suggestion:parseClassification(e.record.suggestion),provenance}:e.kind==='diagnostic'?{projectId:id,suggestion:parseDiagnostic(e.record.suggestion),provenance}:e.kind==='matching'?{searchId:id,suggestion:parseMatchTerms(e.record.suggestion),provenance}:{searchId:id,suggestion:parseDiscovery(e.record.suggestion),provenance};
       const result={kind:e.kind,key:e.key,record};return this.fresh(result)?result:null;
     }catch{return null;}
   }
@@ -138,8 +159,8 @@ export class AiService {
     if(!localId(requestId))return failure('invalid-input');
     const s={...this.settings.settings};
     if(this.settings.error||this.storageError)return failure('storage');
-    if(!s.enabled||!(kind==='classification'?s.classificationEnabled:kind==='diagnostic'?s.diagnosticsEnabled:s.discoveryEnabled))return failure('disabled');
-    if(s.consentVersion!==AI_CONSENT_VERSION||!(kind==='classification'?s.consentClassification:kind==='diagnostic'?s.consentDiagnostics:s.consentDiscovery))return failure('consent-required');
+    if(!s.enabled||!(kind==='classification'?s.classificationEnabled:kind==='diagnostic'?s.diagnosticsEnabled:kind==='matching'?s.matchingEnabled:s.discoveryEnabled))return failure('disabled');
+    if(s.consentVersion!==AI_CONSENT_VERSION||!(kind==='classification'?s.consentClassification:kind==='diagnostic'?s.consentDiagnostics:kind==='matching'?s.consentMatching:s.consentDiscovery))return failure('consent-required');
     const keyStatus=this.settings.keyStatus();
     if(keyStatus==='missing')return failure('key-required');
     if(keyStatus==='unavailable')return failure('encryption-unavailable');
@@ -168,10 +189,10 @@ export class AiService {
       // Reserve the attempt before any network I/O; failures may also incur provider charges.
       this.usage={schemaVersion:1,day:usage.day,calls:usage.calls+1,recent:[...recent,this.now()]};
       try {writeAiJson(path.join(this.options.dataDir,'ai-usage.json'),this.usage);}catch{this.storageError=true;throw new AiFailure('storage');}
-      const body={model:s.model,messages:[{role:'system',content:prompt},{role:'user',content:JSON.stringify(input)}],response_format:{type:'json_object'},max_tokens:kind==='classification'?1200:2400,stream:false,
+      const body={model:s.model,messages:[{role:'system',content:prompt},{role:'user',content:JSON.stringify(input)}],response_format:{type:'json_object'},max_tokens:kind==='matching'?256:kind==='classification'?1200:2400,stream:false,
         ...(s.provider==='qwen'?{enable_thinking:false}:{}),...(s.provider==='kimi'&&/^kimi-k2\./.test(s.model)?{thinking:{type:'disabled'}}:{})};
       const anthropic=s.provider==='custom' && s.customProtocol==='anthropic';
-      const requestBody=anthropic ? {model:s.model,system:prompt,messages:[{role:'user',content:JSON.stringify(input)}],max_tokens:kind==='classification'?1200:2400,stream:false} : body;
+      const requestBody=anthropic ? {model:s.model,system:prompt,messages:[{role:'user',content:JSON.stringify(input)}],max_tokens:kind==='matching'?256:kind==='classification'?1200:2400,stream:false} : body;
       const headers:Record<string,string>=anthropic ? {'x-api-key':key,'anthropic-version':'2023-06-01','Content-Type':'application/json'} : {Authorization:`Bearer ${key}`,'Content-Type':'application/json'};
       const operation=async()=>{
         const response=await this.fetchImpl(endpoint,{method:'POST',headers,body:JSON.stringify(requestBody),signal:controller.signal,redirect:'error',credentials:'omit',cache:'no-store'});
@@ -184,12 +205,12 @@ export class AiService {
         try {
           // Even a hostile provider reflecting its Authorization header cannot echo the saved key into IPC/cache.
           const parsed=JSON.parse(choice.message.content,(_name,value)=>typeof value==='string'?value.split(key).join('[credential]'):value);
-          return kind==='classification'?parseClassification(parsed):kind==='diagnostic'?parseDiagnostic(parsed):parseDiscovery(parsed);
+          return kind==='classification'?parseClassification(parsed):kind==='diagnostic'?parseDiagnostic(parsed):kind==='matching'?parseMatchTerms(parsed):parseDiscovery(parsed);
         }catch{throw new AiFailure('invalid-response');}
       };
       const suggestion=await Promise.race([operation(),aborted]);
       if(controller.signal.aborted||this.closed)throw new AiFailure(timeout?'timeout':'cancelled');
-      const provenance={provider:s.provider,model:s.model,generatedAt:this.now(),inputHash:hash,schemaVersion:1 as const,inputScope:kind==='classification'?'public-text-and-filename' as const:kind==='diagnostic'?'redacted-unity-errors' as const:'search-description' as const};
+      const provenance={provider:s.provider,model:s.model,generatedAt:this.now(),inputHash:hash,schemaVersion:1 as const,inputScope:kind==='classification'?'public-text-and-filename' as const:kind==='diagnostic'?'redacted-unity-errors' as const:kind==='matching'?'matching-clues' as const:'search-description' as const};
       const record=(kind==='classification'?{assetId:id,suggestion,provenance}:kind==='diagnostic'?{projectId:id,suggestion,provenance}:{searchId:id,suggestion,provenance}) as RecordResult;
       try {this.storeCache({kind,key:hash,record});}catch{throw new AiFailure('storage');}
       return {ok:true,record:structuredClone(record),cached:false};

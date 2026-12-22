@@ -1,4 +1,8 @@
 export const RELEASE_MESSAGES: Record<string, readonly [string,string]> = {
+ '找不到原商品时，试试 AI 补搜':['Try AI when regular lookup falls short','商品が見つからないときの AI 追加検索'],
+ '在「匹配确认」打开 AI 增强匹配，选择服务商，填入或沿用已有密钥并保存。':['Open AI match assist in Match review. Select a provider, enter or reuse a key and save.','照合画面で AI 補助を開き、サービスとキーを設定して保存します。'],
+ '普通搜索没有可靠结果时，AI 可补充两组检索词。查看真实 BOOTH 候选后再选定商品。':['If regular search is inconclusive, AI can add two queries. Review the actual BOOTH listings before linking.','通常検索で特定できなければ AI が最大 2 件の検索語を提案します。BOOTH の商品を確認して選べます。'],
+ 'AI 增强默认关闭。内置提示词会保留商品版本并尝试日文搜索，调用次数计入每日额度。':['Off by default. Built-in instructions preserve edition names and try Japanese terms. Calls count toward your daily limit.','初期設定はオフです。版を区別し、日本語検索も試します。呼び出しは 1 日の共通上限に含まれます。'],
  '从安装包里找商品':['Find products inside packages','パッケージ内の情報で商品を検索'],
  '从 Unity 包内查找店铺和商品名，再去 BOOTH 核对。相同文件可以沿用你确认过的来源。':['Check the shop and item found inside Unity packages against BOOTH. Identical files can reuse a source you confirmed.','Unity パッケージのショップ名と商品名を BOOTH で照合します。同じファイルには確認済みのリンクを使えます。'],
  '识别到 Unity 工程备份后，放进「已隐藏素材」。原文件留在原处。':['Unity project backups appear in Hidden assets. Your files stay in place.','Unity プロジェクトのバックアップは非表示の素材に表示されます。ファイルは移動しません。'],

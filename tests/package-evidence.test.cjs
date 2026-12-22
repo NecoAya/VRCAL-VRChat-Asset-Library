@@ -148,3 +148,25 @@ test('a localized title from the right shop beats unrelated credits, and require
   }});
  try{await queue.enqueue();await queue.waitIdle();const r=f.raw('model.unitypackage');assert.equal(r.online.status,'review');assert.equal(r.online.candidates[0].url,'https://booth.pm/ja/items/9992001');assert(!calls.some(u=>u.includes('5556667')))}finally{queue.stop()}
 });
+
+test('AI fallback searches the official host only, checks a real detail page and can never auto-apply',async t=>{
+ for(const mode of ['assist','certain','failed']){
+  const f=fixture(t);f.write('clue.zip',zip({'Assets/CloudLoom/Frost Cape/model.fbx':''}));
+  await f.scanner.scan();const calls=[];let plans=0;
+  const queue=new EnrichmentQueue({...f.catalog,dataDir:f.data,roots:()=>[f.root],
+   matchingQueries:async()=>{plans++;if(mode==='failed')throw new Error('provider unavailable');return ['雪のケープ']},
+   testing:{intervalMs:0,lookup:async()=>['93.184.216.34'],timeoutMs:2000},fetch:async url=>{
+    calls.push(decodeURIComponent(url));const id='9993001',hit=mode==='certain'||decodeURIComponent(url).includes('雪のケープ');
+    const html=url.includes('/search/')?hit?'<div class="item-card"><a class="item-card__title" href="/ja/items/'+id+'">Frost Cape</a><a class="item-card__shop-name-anchor" href="https://cloudloom.booth.pm/">CloudLoom</a></div>':'<div class="market-items"></div>':
+     '<script type="application/ld+json">'+JSON.stringify({'@type':'Product',name:'Frost Cape',url,brand:{name:'CloudLoom'}})+'</script>';
+    return new Response(html,{headers:{'content-type':'text/html; charset=utf-8'}});
+   }});
+  try{
+   await queue.enqueue();await queue.waitIdle();const row=f.raw('clue.zip');
+   assert.equal(plans,mode==='certain'?0:1);
+   assert.equal(row.online.status,mode==='certain'?'matched':'review');
+   assert(calls.every(url=>new URL(url).hostname==='booth.pm'));
+   if(mode==='assist'){assert(!row.online.url);assert(calls.some(v=>v.endsWith('/items/9993001')));assert.match(row.online.candidates[0].reason,/AI/)}
+  }finally{queue.stop()}
+ }
+});

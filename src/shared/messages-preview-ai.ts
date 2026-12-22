@@ -1,5 +1,8 @@
 // New copy stays Chinese until the requested final translation pass.
 const sources = [
+  "AI 增强匹配",
+  "AI 增强匹配 · 普通搜索无法确定商品时，用文件名和包内店铺、品名补搜 BOOTH。结果由你确认。",
+  "AI 补搜 · 请核对店铺、商品和版本",
   "接口协议",
   "OpenAI 兼容（Chat Completions）",
   "只支持 HTTPS。OpenAI 兼容地址填写到版本路径（如 /v1），程序追加 /chat/completions；Anthropic 地址可填写域名或 /v1，程序追加 Messages 路径。请仅填写可信服务商地址：密钥和所选文本会发送至该地址，不保证第三方兼容性。更换地址或协议会清除旧自定义密钥，请重新填写并确认授权。",

@@ -14,6 +14,10 @@ export interface ReleaseNote {
 // neither semver sorting nor this list determines the running/latest version.
 // This is bundled documentation and never requires a GitHub request.
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {version:'1.5.0-preview.3',date:'2026-12-23',channel:'preview',title:'找不到原商品时，试试 AI 补搜',sections:[
+    {kind:'added',items:['在「匹配确认」打开 AI 增强匹配，选择服务商，填入或沿用已有密钥并保存。','普通搜索没有可靠结果时，AI 可补充两组检索词。查看真实 BOOTH 候选后再选定商品。']},
+    {kind:'improved',items:['AI 增强默认关闭。内置提示词会保留商品版本并尝试日文搜索，调用次数计入每日额度。']},
+  ]},
   {version:'1.5.0-preview.2',date:'2026-12-23',channel:'preview',title:'从安装包里找商品',sections:[
     {kind:'added',items:['从 Unity 包内查找店铺和商品名，再去 BOOTH 核对。相同文件可以沿用你确认过的来源。','识别到 Unity 工程备份后，放进「已隐藏素材」。原文件留在原处。']},
     {kind:'improved',items:['拆开连写的英文名，尝试日文搜索。遇到多个商品或版本不明时，留给你确认。']},

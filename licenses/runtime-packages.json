@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "checkedOn": "2026-12-23",
-  "applicationVersion": "1.5.0-preview.2",
-  "lockfileSha256": "f7ef088cd80373272ed2990ce57582e5367882466f1f176c2cf7f8dced3fa58a",
+  "applicationVersion": "1.5.0-preview.3",
+  "lockfileSha256": "fadfd15bfd547b79942c20cd75ca35d8dab276f12676dc1f9d4b9e17973384cc",
   "scope": "Non-dev package entries in package-lock.json; Electron runtime, embedded fflate, fonts and inline icons are listed separately in THIRD_PARTY_NOTICES.md.",
   "packages": [
     {

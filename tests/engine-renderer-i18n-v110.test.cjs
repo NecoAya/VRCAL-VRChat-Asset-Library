@@ -1,13 +1,16 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),ts=require('typescript');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),cheerio=require('cheerio');
 function loadSource(relative,expose=[]){
-  const target=path.resolve(__dirname,'../src',relative),previous=Object.fromEntries(['.ts','.tsx'].map(ext=>[ext,Module._extensions[ext]]));
+  const target=path.resolve(__dirname,'../src',relative),previous=Object.fromEntries(['.ts','.tsx','.css'].map(ext=>[ext,Module._extensions[ext]]));
+  // The review page now imports the shared settings panel. Its style sheets
+  // are bundled by Vite and not JavaScript modules in this Node markup test.
   for(const ext of ['.ts','.tsx'])Module._extensions[ext]=(mod,file)=>{
     // Expose the actual private view components only in this test module. No
     // dependencies or component behavior are replaced.
     const extra=file===target&&expose.length?'\nexport {'+expose.join(',')+'};':'';
     mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8')+extra,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,file);
   };
+  Module._extensions['.css']=()=>{};
   try{return require(target);}finally{for(const [ext,original] of Object.entries(previous))if(original)Module._extensions[ext]=original;else delete Module._extensions[ext];}
 }
 const locale=loadSource('renderer/i18n.tsx');

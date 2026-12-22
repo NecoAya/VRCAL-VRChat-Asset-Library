@@ -165,7 +165,7 @@ function setupServices(){
  proxy=new ProxyMonitor({resolveProxy:url=>session.defaultSession.resolveProxy(url),fetch:(url,init)=>net.fetch(url,init),onChange:changed});
  proxy.setEnabled(store.settings().onlineEnabled && !process.env.VRC_LIBRARY_NO_NETWORK);
  const catalog=matchingCatalog(store);
- queue=new EnrichmentQueue({dataDir,roots:protectedRoots,concurrency:()=>store.settings().downloadConcurrency||3,canonicalId:id=>store.get(id)?.id,all:catalog.all,get:catalog.get,updateOnline:(id,patch)=>{if(!closing){catalog.updateOnline(id,patch);changed()}},fetch:createPublicPageFetch(net),resolveProxy:url=>session.defaultSession.resolveProxy(url),onProgress:progress=>{proxy.observeTransfer(progress);emit({type:'queue',progress})},onChange:changed});
+ queue=new EnrichmentQueue({dataDir,roots:protectedRoots,concurrency:()=>store.settings().downloadConcurrency||3,canonicalId:id=>store.get(id)?.id,all:catalog.all,get:catalog.get,updateOnline:(id,patch)=>{if(!closing){catalog.updateOnline(id,patch);changed()}},fetch:createPublicPageFetch(net),matchingQueries:(asset,signal)=>aiService.matchingQueries(asset,signal),resolveProxy:url=>session.defaultSession.resolveProxy(url),onProgress:progress=>{proxy.observeTransfer(progress);emit({type:'queue',progress})},onChange:changed});
  preview=new ProductPreview({parent:()=>window,getTheme:()=>store.settings().theme||'nasa',getLanguage:()=>store.settings().language,validate:(id,url)=>{if(!store.settings().onlineEnabled)throw new Error('请先开启联网后预览商品网页。');const item=getAsset(id),candidate=item.online.candidates?.find(c=>c.url===url);if(!candidate&&item.online.url!==url)throw new Error('只能预览当前候选或已登记商品来源。');return {title:candidate?.title||item.online.title||item.name,canConfirm:!!candidate};},accept:confirmCandidate});
  booth=new BoothWorkspace({parent:()=>window,getTheme:()=>store.settings().theme||'nasa',getLanguage:()=>store.settings().language,dataDir,roots:protectedRoots,getDownloadDir:()=>store.settings().boothDownloadDir,canNetwork:()=>!closing&&!migrating&&store.settings().onlineEnabled&&!process.env.VRC_LIBRARY_NO_NETWORK,validateAsset:id=>{const item=getAsset(id);if(item.kind==='unity-project')throw new Error('请选择素材后搜索商品。');return {title:item.manual.title||item.name}},applyProduct:(id,url)=>changeSource(id,url,false),onChanged:changed,onDownloaded:async(file,sourceItem)=>{
   if(closing||migrating)throw new Error('资料库正在关闭或迁移；文件已保存，可稍后重试导入。');
@@ -401,7 +401,8 @@ function registerHandlers(){
  handle('setHidden',(input:unknown,hidden:boolean)=>{if(typeof hidden!=='boolean')throw new Error('隐藏状态无效。');const ids=parseIds(input);if(hidden)queue.exclude(expandedIds(ids));store.setHidden(ids,hidden);changed()});
  handle('forceRematch',async(input:unknown)=>{const ids=expandedIds(input);for(const id of ids)if(getRawAsset(id).kind==='unity-project')throw new Error('工程不参与商品匹配。');queue.exclude(ids);store.requestRematch(ids);changed();
    if(store.settings().onlineEnabled&&!process.env.VRC_LIBRARY_NO_NETWORK){
-     const packages=ids.filter(id=>getRawAsset(id).packageEvidence?.products.length);
+     const ai=await aiService.getState();
+     const packages=ids.filter(id=>getRawAsset(id).packageEvidence?.products.length||(ai.enabled&&ai.matchingEnabled&&ai.keyConfigured));
      if(packages.length)await queue.enqueue(packages,true);
    }
  });

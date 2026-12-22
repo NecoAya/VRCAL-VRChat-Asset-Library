@@ -7,7 +7,7 @@ import {loadHtml} from './html-parser';
 import type { AssetRecord, Category, OnlineInfo, ProductCandidate, QueueProgress, TransferProgress, TransferSummary, SpeedSample, MatchEvidence } from '../shared/contracts';
 import { assertSafeWrite, writeOwnedAtomic } from './safety';
 import { inferAvatars, inferProductCategory,officialProductCategory } from './hints';
-import {packageAgrees,packageQueries,packageSuggestion} from './package-evidence';
+import {packageAgrees,packageQueries,packageSuggestion,sameShop} from './package-evidence';
 import { TransferMeter } from './transfer';
 import { searchClue, searchClues,searchQueries,filenameIdentityConflict, candidateScore, extractBoothIds, boothProductId, canonicalSourceKey, canonicalCreator, MATCH_RULE_VERSION } from './matching';
 export { searchClue, searchClues, candidateScore, extractBoothIds } from './matching';
@@ -23,6 +23,8 @@ export interface QueueDependencies {
   updateOnline:(id:string, patch:Partial<OnlineInfo>)=>void; fetch:Fetch;
   /** Resolve the actual Electron session route for a public BOOTH request. */
   resolveProxy?:(url:string)=>Promise<string>;
+  /** Optional keyword planning. The model cannot supply item IDs, links or metadata. */
+  matchingQueries?:(asset:AssetRecord,signal:AbortSignal)=>Promise<string[]>;
   concurrency?:()=>number;
   canonicalId?:(id:string)=>string|undefined;
   onProgress?:(progress:QueueProgress)=>void; onChange?:()=>void;
@@ -699,8 +701,46 @@ export class EnrichmentQueue {
       for(const id of [...credits].slice(0,Math.max(0,5-explicit.size)))await read('https://booth.pm/ja/items/'+id);
       const match=automatic();if(match){await this.apply(ctx,asset,match,methodFor(match));return;}
     }
-    if(task.correction&&asset.online.status==='review'&&lastError)throw lastError;
-    const review=ranked().filter(({p,score})=>score>0||redirected.has(p.url)||primaryIds.includes(boothItem(p.url)||'')||childIds.includes(boothItem(p.url)||'')).slice(0,5).map(({p})=>({...p,reason:redirected.has(p.url)?'网址跳转到了另一商品编号，需要重新确认':this.reviewReason(asset,p)}));
+    // Only after all deterministic decisions. Never call automatic() on AI results.
+    const assisted=new Set<string>();
+    if(this.deps.matchingQueries&&!ambiguousChildren&&!primaryIds.length&&!childIds.length&&
+      (!lastError||lastError instanceof RequestFailure&&lastError.code==='not-found')&&
+      (!otherSource||identities.length)&&!ranked().some(v=>v.score>=.84)){
+      this.check(ctx);
+      const extra=await this.deps.matchingQueries(asset,ctx.controller.signal).catch(()=>[]);
+      this.check(ctx);
+      const searched=new Set(queries.map(q=>q.toLowerCase()));
+      const previousError=lastError;
+      for(const query of extra.slice(0,2)){
+        if(searched.has(query.toLowerCase()))continue;
+        searched.add(query.toLowerCase());
+        try{
+          const result=await this.html(ctx,'https://booth.pm/ja/search/'+encodeURIComponent(query),'search');
+          const fits=(p:ProductCandidate)=>{
+            const terms=query.split(/\s+/).map(compact).filter(term=>term.length>=2);
+            const title=compact(p.title);
+            const titleMatch=score(p)>0||candidateScore(query,p)>=.88||
+              (terms.length>0&&terms.every(term=>title.includes(term)));
+            return titleMatch&&(!identities.length||identities.some(h=>sameShop(h,p)));
+          };
+          const options=parseSearch(result.html,result.url)
+            .filter(p=>!this.rejected(asset.id,p.url)&&!products.has(key(p.url))&&fits(p))
+            .sort((a,b)=>score(b)-score(a)).slice(0,3);
+          for(const hit of options){
+            await read(hit.url);
+            const product=products.get(key(hit.url));
+            if(product&&!redirected.has(product.url)&&fits(product))assisted.add(product.url);
+            else if(product)products.delete(key(hit.url));
+          }
+          if(assisted.size)break;
+        }catch(error){
+          if(error instanceof QueuePaused||error instanceof UnsafeSource||error instanceof RequestFailure&&(error.code==='blocked'||error.retryAfter!==undefined))throw error;
+        }
+      }
+      lastError=previousError;
+    }
+    if(task.correction&&asset.online.status==='review'&&lastError&&!assisted.size)throw lastError;
+    const review=ranked().map(v=>assisted.has(v.p.url)?{...v,score:Math.max(.85,v.score)}:v).sort((a,b)=>b.score-a.score).filter(({p,score})=>score>0||redirected.has(p.url)||primaryIds.includes(boothItem(p.url)||'')||childIds.includes(boothItem(p.url)||'')).slice(0,5).map(({p})=>({...p,reason:assisted.has(p.url)?'AI 补搜 · 请核对店铺、商品和版本':redirected.has(p.url)?'网址跳转到了另一商品编号，需要重新确认':this.reviewReason(asset,p)}));
     if(review.length){this.update(ctx,{matchEvidence:this.evidence(asset,review[0],methodFor(review[0]))});await this.showReview(ctx,review,multiplePrimaryIds?'文件名包含多个商品编号，请确认具体商品':ambiguousChildren?'文件夹包含不同商品的包名或编号，请核对对应商品':'候选商品已找到，但名称或作者仍需确认');return;}
     if(!identities.length&&otherSource&&!this.rejected(asset.id,otherSource)){const p=await this.product(ctx,otherSource);this.update(ctx,{url:p.url,matchEvidence:this.evidence(asset,p,'readme-link')});await this.showReview(ctx,[{...p,reason:'本地说明中的其他网站来源，请核对'}],'其他网站来源已读取，需要手动确认');return;}
     if(identities.length&&!asset.online.candidates?.length&&!lastError){

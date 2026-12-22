@@ -16,6 +16,45 @@ function fixture(t,extra={}){
  t.after(()=>{s.close();fs.rmSync(dir,{recursive:true,force:true});});
  return {dir,s,calls,options,advance:n=>now+=n,enable:patch=>s.updateSettings({enabled:true,classificationEnabled:true,diagnosticsEnabled:true,consentVersion:1,apiKey:'sk-test-1234567890-SECRET',...patch})};
 }
+const matchSample={id:'local-card-123',name:'FrostCape_v1.2.zip',kind:'archive',path:'D:/private/purchases',manual:{notes:'private note'},packageEvidence:{products:[{author:'CloudLoom',title:'FrostCape'}],fingerprint:'0'.repeat(64)}};
+test('matching is a separate consent scope, only sends plain clues and reuses the cache across restarts',async t=>{
+ const sent=[];
+ const f=fixture(t,{fetchImpl:async(url,init)=>{sent.push(JSON.parse(init.body));return response({queries:['Frost Cape','雪のケープ']})}});
+ const signal=new AbortController().signal;
+ assert.equal((await f.s.getState()).matchingEnabled,false);
+ await f.enable({discoveryEnabled:true,dailyCallLimit:1});
+ assert.deepEqual(await f.s.matchingQueries(matchSample,signal),[]);
+ await assert.rejects(f.s.updateSettings({matchingEnabled:true}),/同意/);
+ assert.equal(sent.length,0);
+ await f.s.updateSettings({matchingEnabled:true,consentVersion:1});
+ const expected=['Frost Cape','雪のケープ'];
+ assert.deepEqual(await f.s.matchingQueries(matchSample,signal),expected);
+ assert.deepEqual(JSON.parse(sent[0].messages[1].content),{filename:'FrostCape',shop:'CloudLoom',item:'FrostCape'});
+ assert.match(sent[0].messages[0].content,/不可信数据/);
+ assert(!JSON.stringify(sent).includes('private'));
+ const reopened=new AiService(f.options);
+ try{
+  assert.deepEqual(await reopened.matchingQueries({...matchSample,id:'other'},signal),expected);
+  assert.deepEqual(await reopened.matchingQueries({...matchSample,name:'Another.zip'},signal),[]);
+  assert.equal(sent.length,1);
+  assert.equal((await reopened.getState()).callsToday,1);
+  assert.match((await reopened.getState()).matchingNotice,/上限/);
+ }finally{reopened.close()}
+});
+test('matching discards unsafe output and skips backups, manual cards and marketplace items',async t=>{
+ const {parseMatchTerms,matchingClues}=require('../dist/main/main/ai-matching');
+ assert.deepEqual(parseMatchTerms({queries:[]}),{queries:[]});
+ for(const p of [{url:'https://invalid.local'}, {queries:['a','b','c']},...['https://booth.pm/items/7777777','X:/folder','12345678','foo.com','sk-fixturetoken000','<cmd>','avatar','普通商品＃ https：／／example.org'].map(q=>({queries:[q]}))])assert.throws(()=>parseMatchTerms(p));
+ for(const patch of [{kind:'unity-project'},{manual:{hidden:true}},{manual:{matchingMode:'manual'}},{packageEvidence:{projectBackup:true}},{packageEvidence:{marketplace:'xianyu'}},{packageEvidence:{mixed:true}},{name:'C:/Users/private.zip',packageEvidence:undefined}])assert(!matchingClues({...matchSample,...patch}));
+ const f=fixture(t,{fetchImpl:async()=>response({queries:['https://untrusted.invalid/']})});await f.enable({matchingEnabled:true});
+ assert.deepEqual(await f.s.matchingQueries(matchSample,new AbortController().signal),[]);
+});
+test('an aborted match cancels the provider call and releases the shared slot',async t=>{
+ let ready;const started=new Promise(resolve=>ready=resolve);
+ const f=fixture(t,{fetchImpl:async(_url,init)=>{ready(init.signal);return new Promise(()=>{})}});await f.enable({matchingEnabled:true});
+ const controller=new AbortController(),pending=f.s.matchingQueries(matchSample,controller.signal),signal=await started;
+ controller.abort();assert.deepEqual(await pending,[]);assert(signal.aborted);assert(!(await f.s.getState()).busy);
+});
 test('default off and explicit scope consent prevents accidental upload',async t=>{
  const f=fixture(t);assert.equal((await f.s.classify({assetId:'a',publicTitle:'dress'})).code,'disabled');assert.equal(f.calls.length,0);
  await assert.rejects(f.s.updateSettings({enabled:true,classificationEnabled:true,apiKey:'sk-test-1234567890'}),/同意/);

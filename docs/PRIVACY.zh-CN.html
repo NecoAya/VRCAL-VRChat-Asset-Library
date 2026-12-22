@@ -1,10 +1,13 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VRChat本地素材管理器：隐私说明</title><style>
  :root{color-scheme:light;--ink:#18262c;--muted:#596b74;--line:#d9e2e7;--accent:#056894}*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}header{padding:28px 5vw;background:#12232c;color:#fff;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header span{color:#a7d4e6;font-size:14px}.layout{max-width:1360px;margin:36px auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:0 26px}nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13px}nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 12px;border-left:2px solid var(--line)}nav a:hover{color:var(--accent);border-color:var(--accent)}main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px;min-width:0}h1{font-size:30px;line-height:1.45;margin:0 0 20px}h2{font-size:23px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}h3{font-size:18px;margin-top:30px}a{color:var(--accent);text-underline-offset:3px}p{margin:16px 0}li{margin:8px 0}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;line-height:1.7}th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}th{background:#eaf3f7}tr:nth-child(even) td{background:#f8fafb}code{font-size:.91em;background:#edf2f5;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}figure{margin:24px 0}img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}figcaption{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}footer{font-size:13px;color:var(--muted);margin-top:40px;border-top:1px solid var(--line);padding-top:18px}@media(max-width:850px){.layout{display:block;padding:0 12px;margin:16px auto}nav{position:static;max-height:none;margin:0 0 18px;display:flex;flex-wrap:wrap}nav a{padding:5px 10px}main{padding:22px}h1{font-size:25px}}@media print{body{background:white;font-size:11pt}header,nav{display:none}.layout{display:block;margin:0;padding:0}main{padding:0;border:0}h2,h3{break-after:avoid}tr,figure{break-inside:avoid}a{color:inherit}}
- </style><header><strong>VRCAL · 使用指南</strong><span>1.5.0-preview.2</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">1.5.0-preview.2 的安装包识别</a><a href="#section-3">1. 处理内容与目的</a><a href="#section-4">2. 用户选择</a><a href="#section-5">3. 本地安全及网络接收方</a><a href="#section-6">4. 保留、关闭与清除</a><a href="#section-7">5. 备份和迁移</a><a href="#section-8">6. 反馈及说明变更</a><a href="#section-9">7. AI 发送范围、接收方与本地保留</a><a href="#section-10">8. 本地 3D 预览范围</a><a href="#section-11">9. 按描述找素材</a><a href="#section-13">10. 改模工作台</a><a href="#section-14">新下载归组与局部入库（preview.14）</a><a href="#section-15">百度 ZIP 本地解压与回收选项（preview.16）</a><a href="#section-16">MA 菜单预览日志建议（preview.16）</a><a href="#section-17">自定义 AI 服务商（本地开发构建）</a></nav><main><h1 id="section-1">VRChat本地素材管理器：隐私说明</h1>
-<h2 id="section-2">1.5.0-preview.2 的安装包识别</h2>
+ </style><header><strong>VRCAL · 使用指南</strong><span>1.5.0-preview.3</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">1.5.0-preview.3 的可选 AI 补搜</a><a href="#section-3">1.5.0-preview.2 的安装包识别</a><a href="#section-4">1. 处理内容与目的</a><a href="#section-5">2. 用户选择</a><a href="#section-6">3. 本地安全及网络接收方</a><a href="#section-7">4. 保留、关闭与清除</a><a href="#section-8">5. 备份和迁移</a><a href="#section-9">6. 反馈及说明变更</a><a href="#section-10">7. AI 发送范围、接收方与本地保留</a><a href="#section-11">8. 本地 3D 预览范围</a><a href="#section-12">9. 按描述找素材</a><a href="#section-14">10. 改模工作台</a><a href="#section-15">新下载归组与局部入库（preview.14）</a><a href="#section-16">百度 ZIP 本地解压与回收选项（preview.16）</a><a href="#section-17">MA 菜单预览日志建议（preview.16）</a><a href="#section-18">自定义 AI 服务商（本地开发构建）</a></nav><main><h1 id="section-1">VRChat本地素材管理器：隐私说明</h1>
+<h2 id="section-2">1.5.0-preview.3 的可选 AI 补搜</h2>
+<p>AI 增强默认关闭。开启后，选定的服务商会收到过滤后的文件名和可用的包内店铺、商品名。原始文件、完整路径、备注和登录信息不会随请求发送。BOOTH 会收到补搜的检索词。应用只接受检索词，再读取真实商品页面。AI 补搜的候选要由你确认。</p>
+<p>用户须单独启用此项。检索词会在本机缓存最多 7 天。服务商可按其约定计费，包括失败的请求。</p>
+<h2 id="section-3">1.5.0-preview.2 的安装包识别</h2>
 <p>联网时，BOOTH 会收到用于搜索的名称、可能的店铺名和商品编号。安装包、工程和本地文件指纹留在电脑里。 关闭联网后，扫描仍能识别工程备份和相同文件。包内的搜索线索和指纹会随资料库备份一起保存。</p>
 <p>说明版本：2026-10-24.3。适用主体：本地运行的 VRCAL 应用；维护者 NecoAya（八云绫）。本文不替代 BOOTH、闲鱼、百度或所选 AI 服务商自己的政策。BOOTH 已登录资料库的 6 张卡片提取已有历史实测，但均无购买时间；preview.10 已核对闲鱼官网公开非 ARIA 结构并通过隔离合成浏览器链路，仍不代表真实闲鱼账号交付验收。关闭平台窗口后的独立后台发现仍未完成。AI 未进行真实密钥或付费调用验证。当前状态见<a href="RELEASE_1.4.0-preview.16.zh-CN.md">本版说明</a>及<a href="LINK_INBOX_READERS.zh-CN.md">读取器边界</a>。网页 AI 为本次用户主动打开的找素材用途；本次本地 ZIP 解压和日志建议补充不扩大链接识别、分类或报错解释的既有同意范围，说明与同意版本保持不变。</p>
-<h2 id="section-3">1. 处理内容与目的</h2>
+<h2 id="section-4">1. 处理内容与目的</h2>
 <p>开发中的公开插件目录仅使用预先核对的作者公开资料。查询版本与下载安装包时，GitHub 及其文件服务器会接收普通网络请求；不会上传本地工程、插件清单或文件路径。只有用户指定工程并点击导入后，才在本机检查该工程同名包的安装登记。安装缓存保存在已选资料库的 <code>plugin-downloads</code>，普通资料库备份不包含这些第三方包，迁移会携带缓存。具体操作见<a href="PUBLIC_PLUGINS.zh-CN.md">公开插件说明</a>。</p>
 <div class="table-scroll"><table><thead><tr><th>场景</th><th>处理内容</th><th>用途和保存位置</th></tr></thead><tbody>
 <tr><td>本地素材管理</td><td>用户选择的路径、文件名／清单、大小、修改时间、分类、标签、备注、封面及工程关联</td><td>在用户选择的资料库保存，帮助检索和整理；素材仍位于原路径</td></tr>
@@ -20,17 +23,17 @@
 </tbody></table></div>
 <p>自动链接识别不以保存整段聊天或建立完整购买画像为目的。内置网站自身可能通过网页存储、缓存等保存更多内容，因此“不保存完整聊天记录到收件箱”不等于“资料库中绝无网页缓存残留”。</p>
 <p>链接功能不将聊天、分享码或平台账号凭证上传给维护者服务器或 AI 服务。AI 的独立同意只适用于下文明确列出的公开商品文字及报错摘要，不授权把收件箱、购买记录或聊天改作 AI 输入。后续若引入额外服务或改变用途，将先更新说明并取得相应选择，不能沿用本次同意自动扩大范围。</p>
-<h2 id="section-4">2. 用户选择</h2>
+<h2 id="section-5">2. 用户选择</h2>
 <p>前台识别与后台检查默认均关闭。开启识别需要确认处理说明；从前台扩展为后台时另行确认。拒绝不影响本地素材整理。旧配置缺少有效同意记录或说明版本已变化时，识别不会在重启后自动开启。</p>
 <p>手动「检查新链接」读取当前打开会话的受支持正文，排除引用旧消息与输入区域，不受后台开关改变。后台只检查已加载列表中有明确未读标记、唯一摘要和近期时间依据的预览，排除本地草稿替换的摘要，不主动打开其他会话。网页自身加载仍可能影响平台已读状态，不提供隐身访问保证。</p>
 <p>默认筛选最近 24 小时的来源时间，可缩短为 6／12 小时。分钟前等相对时间按显示区间最早时刻估算并标“约”，“今天／昨天＋时分”也标“约”并冻结首次或更早的日期推定。同账号同链接不因轮询刷新年龄，完整精确时间可升级。只有时分而无可靠日期的消息仅待核对，不点亮近期蓝点。这个筛选不限制官方网页自身返回的数据，也不代表满 24 小时物理删除记录。</p>
 <p>当前后台读取限于应用自己拥有、已经加载的受支持官方页面及列表预览；不为此建立隐藏登录窗口、导航、分页或点击历史聊天。平台窗口全部关闭后，本版不会继续发现新内容。程序不主动调用标记平台消息已读的操作，但网页自身行为仍由平台控制。</p>
 <p>AI 默认关闭，与链接识别、平台登录和普通联网分别选择。启用 AI 需确认专用说明，并选择服装分类、报错解释中的一项或两项；未选择的用途不会因共用一个密钥而自动打开。相同已同意范围无需每次调用重复确认。切换服务商须由用户选择并保存，后续请求使用新的接收方；更换服务商不自动删除旧服务商在本机保存的密钥。实质扩大处理范围时需要新的确认。</p>
-<h2 id="section-5">3. 本地安全及网络接收方</h2>
+<h2 id="section-6">3. 本地安全及网络接收方</h2>
 <p>收件箱及同意记录以系统提供的加密能力保存在所选资料库的 <code>link-inbox.bin</code> 中。加密不可用时不降级为明文保存；无法读取已有加密文件时保留原件，不静默覆盖。加密不防范同一 Windows 用户会话遭控制、设备被恶意程序读取或用户主动公开资料库的情况。</p>
 <p>账号会话由内置浏览器及平台管理，采用各自独立目录；登录保持需要保存会话数据。分享地址和提取码也可能授予文件访问能力，不能当作无敏感性的普通网址公开。</p>
 <p>访问官网、搜索和下载会使对应平台及其正常服务所需的基础设施收到网络地址、请求内容、必要 Cookie 等信息。代理服务可能处理经过它的流量；平台可按自己的政策使用统计或安全服务。本应用不控制平台的数据留存或跨境安排，不保证“所有数据绝不离开本机”。</p>
-<h2 id="section-6">4. 保留、关闭与清除</h2>
+<h2 id="section-7">4. 保留、关闭与清除</h2>
 <ul>
 <li><strong>关闭识别</strong>：停止后续收集，保留已收集条目。</li>
 <li><strong>关闭后台检查</strong>：停止后台模式；若前台识别仍开启，已打开页面仍可在支持时处理。</li>
@@ -40,45 +43,45 @@
 </ul>
 <p>记录为避免重复提醒可能继续保留；已有下载记录不会因超过筛选时间而自动消失。没有足够时间信息的记录也不会因“发现时间”而伪装成新交付。用户可通过清除入口主动结束这些本地记录的保留。</p>
 <p>清除不是对硬盘进行安全擦除。系统备份、手工复制、迁移保留的旧目录、SSD 和文件系统残留不会自动抹除。遇到加密文件损坏，应用不会静默重建；请先退出程序并核对资料库位置，再按维护说明处理，勿误删素材文件。</p>
-<h2 id="section-7">5. 备份和迁移</h2>
+<h2 id="section-8">5. 备份和迁移</h2>
 <p>应用的普通资料库备份不包含账号凭证或私人链接收件箱。通过应用迁移整个资料库，会保留收件箱、同意记录和登录会话；旧位置可能仍保留副本。加密数据依赖系统账号与密钥环境，跨电脑或不同 Windows 账号不保证能够解密或保持登录。</p>
 <p>AI 的 <code>ai-settings.json</code>（设置及同意）、<code>ai-credentials.json</code>（加密密钥）、<code>ai-cache.json</code>（派生建议、来源、摘要哈希和队列指纹）、<code>ai-usage.json</code>（调用计数）也排除在普通备份之外。用户点击接受而成为人工标签的建议，按普通素材标注备份。通过应用进行同机资料库迁移会携带上述 AI 文件，并先停止相关请求；原目录可能继续保留副本。普通备份的跨电脑恢复不会恢复 AI 密钥、开关或独立建议，需要重新配置。</p>
 <p>不要将整个资料库目录提交到 GitHub、网盘公开分享或作为排障附件上传。普通素材元数据备份也可能含个人路径与备注，分享前应自行检查。</p>
-<h2 id="section-8">6. 反馈及说明变更</h2>
+<h2 id="section-9">6. 反馈及说明变更</h2>
 <p>可通过<a href="https://github.com/NecoAya/VRCAL-VRChat-Asset-Library">官方项目</a>联系维护者。公开反馈先去除个人信息，尤其是密码、验证码、Cookie、聊天内容和分享码。本文不要求用户向维护者提供这些信息。</p>
 <p>处理目的、读取范围、数据接收方或关键保留规则发生实质变化时，将更新说明版本并在继续启用对应可选处理前重新确认。文字勘误不意味着用户此前已同意任何新增数据用途。</p>
-<h2 id="section-9">7. AI 发送范围、接收方与本地保留</h2>
+<h2 id="section-10">7. AI 发送范围、接收方与本地保留</h2>
 <p><strong>服装分类</strong>使用公开商品标题、公开说明片段、公开标签及文件名最后一段。上限为标题 240 字符、说明 2400 字符、24 个标签（每个最多 60 字符）和文件名线索 200 字符。自动处理仅使用明确匹配的公开 BOOTH 商品资料；不把手工标题、私人备注、收件箱或购买会话作为输入。完整磁盘路径、本地预览图、贴图、模型、压缩包及源码不作为分类请求发送。文件名可能由用户自定义，因此末段本身也可能有个人信息；如不希望文件名线索离开本机，可保持 AI 分类关闭。</p>
 <p><strong>报错解释</strong>先核对所选工程的日志归属，再筛选错误行，去除常见堆栈和源码行，最多 20 行、总计 6000 字符；必要版本只保留短版本号。过滤规则去除可识别的完整路径、账号字段、Cookie、令牌、邮箱、VRChat 标识、URL 等内容，不发送项目 ID、完整日志或工程文件。界面中的本地脱敏记录在发送前还会进一步筛选、限长。自由文本不能保证所有私人内容都被识别，因此不承诺完全匿名；关闭 AI 后仍可在本机查看报错。</p>
 <p><strong>接收方</strong>是用户明确选择的千问（阿里云百炼）、Kimi（月之暗面）或 DeepSeek 的官方 API。当前接入限定官方域名；千问使用北京接口，Kimi 使用 <code>api.moonshot.cn</code>，DeepSeek 使用 <code>api.deepseek.com</code>。请求正文、API 认证信息和正常连接所需网络信息会由所选服务商及其服务基础设施处理，不经过本项目维护者服务器。提供国内接口不等于对服务商全部存储位置或后续处理作出保证；具体保留、用途、费用及其他安排请查看该服务商当前协议、隐私说明和账号控制台。本应用不能替服务商删除已收到的内容。</p>
 <p><strong>密钥</strong>只在用户设置时输入，使用系统加密后写入所选资料库。界面查询状态只获得是否已配置，不返回原密钥或末几位；正常日志和普通备份不包含密钥。没有密钥时不会读取环境变量或其他软件凭据代用。加密不可用时不保存明文；同一系统账户下的恶意程序仍可能危及已解密数据，系统加密不是对受控设备的隔离保证。</p>
 <p><strong>缓存与计数</strong>不保存原始请求正文或供应商原始响应日志，但会保存经过校验的建议、服务商／模型／时间、输入内容摘要哈希和必要队列状态。建议仍可能包含错误含义等派生信息，应按私人资料保护。成功分类缓存有效期为 30 天，诊断为 7 天，总量最多 500 条、约 3 MiB；有效期用于决定能否复用，不承诺到期即物理擦除。队列另保留最多 10000 条成功或失败的处理指纹，防止内容未变时反复调用；达到上限会暂停新增。计数按 UTC 日保存，用于限制分类和诊断合计请求次数，不是服务商账单。</p>
 <p><strong>关闭与删除</strong>：关闭 AI 或联网会停止后续处理并取消在途请求，但无法撤回已到达服务商的内容或费用；本机已有建议、计数和其他服务商密钥仍保留。点击 <strong>移除密钥并关闭</strong> 仅移除当前服务商的本地凭据并关闭 AI，不删除建议，不在服务商平台撤销密钥。要撤销平台密钥应在服务商控制台操作。当前没有声称提供“一键擦除全部 AI 历史”的入口；需要清除本机 AI 文件时，先退出应用、核对当前资料库及迁移旧副本，并依据维护说明操作，避免影响原素材。</p>
-<h2 id="section-10">8. 本地 3D 预览范围</h2>
+<h2 id="section-11">8. 本地 3D 预览范围</h2>
 <p>预览只读取当前选定素材中受支持的模型及相关本地资源，文件清单、名字和资源字节用于本机解析与显示。添加角色时，只检索资料库已登记的本地素材名称；用户主动选中角色后才索引其模型，不为列表检索递归读取整个资料库。组合预览最多同时读取用户选择的两份模型及其依赖，部件显隐、衣服位置和缩放只存在于当前预览，不写回原素材或保存为新的模型。压缩包内资源按允许范围读取，不以预览为由把文件展开安装到 Unity 工程或改写原素材。模型引用的外网地址不会用于自动下载资源，也不作为 AI 输入。</p>
 <p>预览有文件大小、贴图尺寸、总资源和解码内存限制。取消时释放未完成的读取及解析，保留上次成功画面；关闭或成功替换后释放相应模型资源。这些操作不代表对操作系统缓存进行安全擦除。轻量画面可提供静态组合参考，不实现自动骨骼绑定、体型适配、穿模修复、完整 Unity 材质、MA 装配、场景和物理效果，也不收集用户角色配置用于云端计算。</p>
 <p>本文新增中文说明待翻译；翻译完成状态与功能验收分别记录。</p>
-<h2 id="section-11">9. 按描述找素材</h2>
+<h2 id="section-12">9. 按描述找素材</h2>
 <p>“用描述找素材”是单独的 AI 开关，原有分类和报错解释授权不会自动开启此用途。启用并确认后，发送用户填写的需求及可选角色名给当前选择的 AI 服务商，先做限长及常见路径、链接、凭证过滤；不读取本地素材、聊天、图片、日志或源码作为此项输入。自由文本过滤不能识别所有私人内容，请勿在需求框填写秘密。未配置或未授权 AI 时使用本地有限关键词规则，不上传描述给 AI。</p>
 <p>检索关键词会发送到所选网站。BOOTH 读取公开搜索页，闲鱼使用本应用自己的官方网页登录会话，在后台加载正常搜索页面并读取公开商品卡片及封面；不会凭此读取聊天、自动交易或绕过验证。验证码或登录需要用户在官方窗口完成。第三方网站仍会接收正常访问相关数据，具体按其政策处理。</p>
 <p>结果列表保存在本次运行内存，切换页面保留、退出后不作为历史清单保存。BOOTH 页面与封面按已有缓存规则存入所选资料库，可能含检索关键词。AI 检索方案包含摘要、关键词、服务商与时间等来源信息，保存在原 AI 派生缓存，普通资料库备份不含 AI 缓存；迁移按原 AI 数据规则执行。找素材与分类、诊断共享调用计数。关闭搜索、AI 或联网可取消后续请求，但无法撤回已到达服务商或网站的数据。</p>
-<h3 id="section-12">9.1 网页 AI 辅助（免 API 密钥）</h3>
+<h3 id="section-13">9.1 网页 AI 辅助（免 API 密钥）</h3>
 <p>只有点击“在应用内打开官方 AI”后，应用才打开所选千问、Kimi 或 DeepSeek 官网的内嵌网页，并尝试把内置检索提示词、当前脱敏需求、适配角色和随机的本次任务标记填入正常输入框。不会覆盖已有草稿，也不会自动点击发送。登录、验证码和发送由你在同一官方网页完成；官网按自身政策处理对话。点击“复制本次提示词”会替换剪贴板原文本，应用不后台读取剪贴板。</p>
 <p>应用仅对自己打开的受支持页面执行有限 DOM 操作：识别可见编辑框、填写本次提示词，以及尝试读取最后一个明确的回答区。自动路径只接受与当前随机标记一致、结构严格合法、连续稳定的完整回答；不扫描完整历史对话、不采用用户输入和引用作为答案、不调用网站未公开接口。网站结构变化或无法核实时停止自动衔接，保留同页手工粘贴。主动粘贴允许用户选择使用完整回答，仍校验结构与检索词。修改需求、切换服务商、关闭工作区或关闭应用联网会取消旧任务。</p>
 <p>三家分别使用 <code>ai-web-qwen</code>、<code>ai-web-kimi</code>、<code>ai-web-deepseek</code> 本地会话以及必要的加密 Cookie 快照。这些目录在已选资料库内，随应用内资料库迁移保存；普通备份不含网页会话或凭证。清除当前官网会话会清除该本机 Cookie、网页存储、缓存和快照，不删除官网服务器上的对话或旧位置副本。远程网页不获得应用桌面接口；应用限制导航、权限和下载。官网自身仍处理登录并可能在网页存储、缓存中保留内容。</p>
 <p>用于解析的任务标记、提示词和回答只在本次内存任务使用，不写入 API 派生缓存，不计入 API 调用次数。只接收有界的关键词 JSON，不采用商品列表、网址或代码。实际商品卡片仍由所选网站提供，公共页面和封面继续遵循上节缓存说明。应用不会向网页 AI 填入本地素材包、模型、贴图、Unity 工程、链接收件箱或平台聊天记录。</p>
-<h2 id="section-13">10. 改模工作台</h2>
+<h2 id="section-14">10. 改模工作台</h2>
 <p>工作台只在本机核对所选工程的 Unity 版本和三个公开依赖包的说明文件（VRChat Avatar SDK、Modular Avatar、NDMF），不遍历私有插件内容。重复 Unitypackage 检查计算本地 SHA-256，不上传包体。最近目标工程记入已有资料库设置；导入历史和用户勾选的外观、动作、菜单检查保存到资料库的 <code>project-imports.json</code>，当前最多保留最近 100 笔导入历史。</p>
 <p>工作台本身不调用 AI 或向项目维护者发送工程信息。点击报错分析、联网插件或其他页面时，按对应功能说明执行。自带资料库迁移包含导入历史，普通标注备份不包含完整导入日志或 Unity 场景；请分别保留所选资料库与工程备份。</p>
-<h2 id="section-14">新下载归组与局部入库（preview.14）</h2>
+<h2 id="section-15">新下载归组与局部入库（preview.14）</h2>
 <p>受管下载目录在本地保存分组日志与目录标记，记录保存位置、随机编号、来源摘要及文件／目录标识，用于防止重名覆盖和识别位置变化。百度分享网址与提取码不会写入归组日志或普通备份。已完成文件会加入本地素材库；开启联网补全时沿用既有名称／来源检索规则。归组本身不搬动历史素材、不自动解压或导入工程；百度 ZIP 的独立解压操作见下节，BOOTH 下载行为保持原范围。迁移资料库会携带归组日志，普通备份保留素材引用与整理信息，不包含平台登录凭证。</p>
-<h2 id="section-15">百度 ZIP 本地解压与回收选项（preview.16）</h2>
+<h2 id="section-16">百度 ZIP 本地解压与回收选项（preview.16）</h2>
 <p>百度下载页提供手动选择历史 ZIP 的解压操作，以及 <strong>下载完成后自动解压 ZIP 并入库</strong>、<strong>解压并入库成功后，将原 ZIP 移至回收站</strong> 两个设置。两项默认关闭，选项保存在资料库的 <code>baidu-downloads.json</code>；解压任务、输出目录、状态、时间、数量和实际回收包名等保存在 <code>download-extractions.json</code>。这些记录包含本地路径和派生信息，应作为私人资料保护；它们不记录分享链接或提取码。资料库迁移会一并复制解压任务日志和下载选项，原下载及解压文件仍留在素材磁盘，不随资料库搬动。解压和重试入库本身不要求百度登录或联网，不向维护者、平台或 AI 上传包内容；若已开启联网商品补全，仍按既有规则使用名称等检索线索。</p>
 <p>手动勾选的同一素材模型包、材质包可合并为一个新的输出目录，每个 ZIP 使用独立子目录；自动模式按本次批量已有同商品组处理。只登记本次输出，不触发全局扫描，不把文件安装到 Unity。原来的随机编号下载目录不搬移；原包保留时，其原有素材记录和人工标注继续保留。这里只解压 ZIP，RAR／7z 暂不支持，Unitypackage 不在此展开。</p>
 <p>只有勾选回收选项并且解压、入库均成功后，才尝试把本次原 ZIP 移入系统回收站。解压或入库失败保留原包；<strong>重试入库始终保留原包</strong>。回收失败时保留未成功回收的文件并显示实际结果，不采用永久删除。普通整理备份不包含原 ZIP、解压输出或系统回收站内容，恢复资料库记录不能还原这些文件；请另外保留必要文件备份。</p>
-<h2 id="section-16">MA 菜单预览日志建议（preview.16）</h2>
+<h2 id="section-17">MA 菜单预览日志建议（preview.16）</h2>
 <p>针对 MA 菜单预览中已销毁 <code>ModularAvatarMenuInstaller</code> 引用的特定调用链，本版改进本地日志解析和中文排查建议。沿用既有工程归属核对、读取限额、脱敏和 AI 独立开关；不增加日志发送范围，不改写 Unity 工程或第三方插件。第三方异常尚未真实复现，建议及历史日志不构成已经修复、构建成功或上传成功的证据。见 <a href="MA_MENU_PREVIEW_DIAGNOSTICS.zh-CN.md">MA 菜单预览诊断说明</a>。</p>
-<h2 id="section-17">自定义 AI 服务商（本地开发构建）</h2>
+<h2 id="section-18">自定义 AI 服务商（本地开发构建）</h2>
 <p>在“设置与备份 → AI 分类与报错解释 → 服务商”选择“自定义”，再选择 OpenAI 兼容（Chat Completions）或 Anthropic Messages。填写可信服务商的 HTTPS API Base URL、实际模型 ID 和 API 密钥，并确认发送范围。OpenAI 地址填写到版本路径（例如 <code>https://api.example.com/v1</code>），追加 <code>/chat/completions</code>；Anthropic 填写域名或 <code>/v1</code>，追加 <code>/v1/messages</code> 或 <code>/messages</code>。不支持 HTTP、URL 中的账号密码、查询参数或片段；不跟随重定向。</p>
 <p>自定义接收方将收到所选用途原有的限长文本和认证密钥，不再仅限预置三家官方域名。用户须自行核对运营方、隐私政策、费用及模型兼容性；应用不能保证代理、地域、留存或回答质量。原有用途开关、脱敏、次数限制、取消与严格结果校验保持不变，不自动测试连接或发起付费调用。</p>
 <p>自定义密钥使用本机系统加密，并绑定 API 地址与协议；更换任一项会清除旧自定义密钥，需要重新填写和确认授权。普通备份不包含这些 AI 设置或凭据，同机资料库迁移规则保持。三家内置服务和免密钥网页 AI 入口不变，自定义仅适用于 API。未经真实服务验收，不宣称所有兼容平台均可使用。</p><footer>在 VRCAL 主界面按 F1，离线查找操作步骤。</footer></main></div></html>
