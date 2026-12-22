@@ -14,6 +14,11 @@ export interface ReleaseNote {
 // neither semver sorting nor this list determines the running/latest version.
 // This is bundled documentation and never requires a GitHub request.
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {version:'1.5.0-preview.2',date:'2026-12-23',channel:'preview',title:'从安装包里找商品',sections:[
+    {kind:'added',items:['从 Unity 包内查找店铺和商品名，再去 BOOTH 核对。相同文件可以沿用你确认过的来源。','识别到 Unity 工程备份后，放进「已隐藏素材」。原文件留在原处。']},
+    {kind:'improved',items:['拆开连写的英文名，尝试日文搜索。遇到多个商品或版本不明时，留给你确认。']},
+    {kind:'fixed',items:['修复部分本机代理环境下 BOOTH 搜索和封面加载失败的问题。']},
+  ]},
   {version:'1.5.0-preview.1',date:'2026-12-13',channel:'preview',title:'更快找衣服，选几件放在一起比',sections:[
     {kind:'added',items:['按文件类型、最近入库时间筛选，还能排除关键词。保存成智能视图后，日期每天更新。','选中 2 到 4 件素材，点「对比素材」并排查看封面、适配角色和本地文件。','按 F1 打开离线指南，输入关键词查找操作步骤。']},
     {kind:'improved',items:['减少搜索时重复读取的数据。整理了下载、预览和工程操作的提示。']},

@@ -1,4 +1,9 @@
 export const RELEASE_MESSAGES: Record<string, readonly [string,string]> = {
+ '从安装包里找商品':['Find products inside packages','パッケージ内の情報で商品を検索'],
+ '从 Unity 包内查找店铺和商品名，再去 BOOTH 核对。相同文件可以沿用你确认过的来源。':['Check the shop and item found inside Unity packages against BOOTH. Identical files can reuse a source you confirmed.','Unity パッケージのショップ名と商品名を BOOTH で照合します。同じファイルには確認済みのリンクを使えます。'],
+ '识别到 Unity 工程备份后，放进「已隐藏素材」。原文件留在原处。':['Unity project backups appear in Hidden assets. Your files stay in place.','Unity プロジェクトのバックアップは非表示の素材に表示されます。ファイルは移動しません。'],
+ '拆开连写的英文名，尝试日文搜索。遇到多个商品或版本不明时，留给你确认。':['Try spaced English names and Japanese terms. Review ambiguous items and editions before linking.','英語名の分かち書きや日本語の検索語も試します。複数の商品や不明な版は確認できます。'],
+ '修复部分本机代理环境下 BOOTH 搜索和封面加载失败的问题。':['Fixed BOOTH search and cover loading with some local proxies.','一部のローカルプロキシ環境で BOOTH 検索や画像取得に失敗する問題を修正しました。'],
  '更快找衣服，选几件放在一起比':['Find outfits faster and compare them side by side','衣装をすばやく探して並べて比較'],
  '按文件类型、最近入库时间筛选，还能排除关键词。保存成智能视图后，日期每天更新。':['Filter by type or recent additions and exclude words. Saved relative dates roll forward daily.','ファイル形式や追加時期で絞り込み、語句を除外できます。保存した相対日付は毎日更新されます。'],
  '选中 2 到 4 件素材，点「对比素材」并排查看封面、适配角色和本地文件。':['Select 2 to 4 assets and choose Compare assets to see covers, avatars and local files together.','2～4 件選んで「素材を比較」を押すと、表紙、対応アバター、ファイルを並べて確認できます。'],

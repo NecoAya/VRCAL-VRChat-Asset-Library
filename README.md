@@ -4,7 +4,7 @@
 
 下载了一件衣服，只记得是上周买的、适配 Airi，忘了文件名？把素材文件夹拖进 VRCAL，就能按封面、角色、标签和入库时间找回来。找到后可以直接打开文件夹、预览模型，或导入 Unity 工程。
 
-**Windows x64**　·　[正式版 1.4.3](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.3)　·　[体验新版 1.5.0-preview.1](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.5.0-preview.1)　·　[更新记录](CHANGELOG.md)
+**Windows x64**　·　[正式版 1.4.3](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.3)　·　[体验新版 1.5.0-preview.2](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.5.0-preview.2)　·　[更新记录](CHANGELOG.md)
 
 [简体中文指南](docs/USER_GUIDE.md)　·　[English](docs/QUICK_START.en.md)　·　[日本語](docs/QUICK_START.ja.md)
 
@@ -17,12 +17,16 @@
 
 日常使用推荐正式版。单文件正式版可在应用内检查更新，目录版请下载新版到新文件夹。试用预览版前，请先到 **设置与备份** 导出备份，关闭旧版再启动新版。预览版单独下载。
 
+## 文件名改过，还能找回商品吗？
+
+刷新素材后打开联网补全。VRCAL 会看 Unity 包内的店铺和商品名，去 BOOTH 核对。遇到多款或同名商品，打开 **匹配确认** 看候选。工程备份会放进 **已隐藏素材**，原文件留在原处。
+
 ## 试试新版的找衣服方式
 
 - **只看最近入库的压缩包**。搜“礼裙”，点 **筛选 → 近 7 天入库**，文件类型选 **压缩包**，在排除关键词里填“旧版 试用”。常用条件可以保存成智能视图。
 - **挑一件适合角色的衣服**。勾选 2 到 4 件，点 **对比素材**。对照本地文件适配的角色和商品页列出的角色，想快速看区别就勾选 **只看不同项**。
 
-[看图跟做](docs/FIND_AND_COMPARE.zh-CN.md)　·　[本次更新详情](docs/RELEASE_1.5.0-preview.1.zh-CN.md)
+[看图跟做](docs/FIND_AND_COMPARE.zh-CN.md)　·　[本次更新详情](docs/RELEASE_1.5.0-preview.2.zh-CN.md)
 
 ![在更多筛选中选择近 7 天入库、压缩包并排除旧版和试用](docs/images/library-filters.png)
 

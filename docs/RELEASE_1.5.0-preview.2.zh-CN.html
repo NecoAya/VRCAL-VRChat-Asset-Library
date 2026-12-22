@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VRCAL 1.5.0-preview.2 · 从安装包里找商品</title><style>
+ :root{color-scheme:light;--ink:#18262c;--muted:#596b74;--line:#d9e2e7;--accent:#056894}*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:var(--ink);font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}header{padding:28px 5vw;background:#12232c;color:#fff;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}header span{color:#a7d4e6;font-size:14px}.layout{max-width:1360px;margin:36px auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:0 26px}nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13px}nav a{display:block;color:var(--muted);text-decoration:none;padding:7px 12px;border-left:2px solid var(--line)}nav a:hover{color:var(--accent);border-color:var(--accent)}main{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px;min-width:0}h1{font-size:30px;line-height:1.45;margin:0 0 20px}h2{font-size:23px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}h3{font-size:18px;margin-top:30px}a{color:var(--accent);text-underline-offset:3px}p{margin:16px 0}li{margin:8px 0}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;line-height:1.7}th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}th{background:#eaf3f7}tr:nth-child(even) td{background:#f8fafb}code{font-size:.91em;background:#edf2f5;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}figure{margin:24px 0}img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}figcaption{font-size:13px;color:var(--muted);text-align:center;margin:8px 0}footer{font-size:13px;color:var(--muted);margin-top:40px;border-top:1px solid var(--line);padding-top:18px}@media(max-width:850px){.layout{display:block;padding:0 12px;margin:16px auto}nav{position:static;max-height:none;margin:0 0 18px;display:flex;flex-wrap:wrap}nav a{padding:5px 10px}main{padding:22px}h1{font-size:25px}}@media print{body{background:white;font-size:11pt}header,nav{display:none}.layout{display:block;margin:0;padding:0}main{padding:0;border:0}h2,h3{break-after:avoid}tr,figure{break-inside:avoid}a{color:inherit}}
+ </style><header><strong>VRCAL · 使用指南</strong><span>1.5.0-preview.2</span></header><div class="layout"><nav aria-label="目录"><a href="#section-2">已经入库的素材怎么查</a><a href="#section-3">为什么有些包只显示线索</a><a href="#section-4">我的工程备份在哪</a></nav><main><h1 id="section-1">VRCAL 1.5.0-preview.2 · 从安装包里找商品</h1>
+<p>文件名只剩角色名，也可以找回商品。VRCAL 会在本机读取 Unity 安装包里的目录，尝试从 <code>Assets/店铺/商品名/…</code> 找到线索。无需启动 Unity，也不会导入工程。</p>
+<h2 id="section-2">已经入库的素材怎么查</h2>
+<ol>
+<li>在 <strong>全部素材</strong> 点一次 <strong>刷新素材</strong>，等扫描完成。新拖入的包会在添加时检查。</li>
+<li>打开 <strong>联网</strong>，点 <strong>在线补全</strong>。VRCAL 会尝试拆开连写的英文品名，部分角色和品类还会尝试日文搜索。</li>
+<li>去 <strong>匹配确认</strong> 看还需要核对的结果。遇到同名不同店、多个版本或一个包里有多件商品，先看封面和作者，再决定用哪一件。</li>
+<li>想重查手动归类的条目，右键选 <strong>强制重新匹配</strong>。有包内商品线索时会再次搜索，选定新商品后才替换旧来源。</li>
+</ol>
+<h2 id="section-3">为什么有些包只显示线索</h2>
+<ul>
+<li>作者可能只用了 Material、FBX 等通用目录，也可能把依赖插件一起打包。大文件只检查部分目录。ZIP 内会尝试读取前两份 Unity 安装包。</li>
+<li>带有闲鱼标记的包会保留店铺线索。到设置开启闲鱼搜索后，可以在 <strong>匹配确认</strong> 选择 <strong>进行闲鱼尝试补全</strong>。</li>
+<li>对不超过 128 MB、内容完全相同的安装包或压缩包，若库中只有一个你已确认的商品来源，可以直接沿用。手写备注和标签保留各自的内容。</li>
+</ul>
+<h2 id="section-4">我的工程备份在哪</h2>
+<p>识别到完整工程目录结构的压缩包会出现在 <strong>已隐藏素材</strong>。点 <strong>恢复</strong> 就能重新显示。扫描不会移动或删除原件，正常工程仍可在 <strong>工程与成品</strong> 查看。</p>
+<p>联网时，BOOTH 会收到用于搜索的名称、可能的店铺名和商品编号。安装包、工程和本地文件指纹留在电脑里。</p>
+<p>本版也修复了部分本机代理环境下 BOOTH 搜索与封面加载失败的问题。预览版建议先在 <strong>设置与备份</strong> 导出备份，再关闭旧版并启动新版。</p><footer>在 VRCAL 主界面按 F1，离线查找操作步骤。</footer></main></div></html>

@@ -10,7 +10,7 @@ interface CatalogStore {
 export function matchingCatalog(store:CatalogStore){
  const members=(asset:AssetRecord)=>[...new Set(asset.members?.map(member=>member.id)||[asset.id])];
  const get=(id:string):AssetRecord|null=>{
-  const asset=store.get(id);if(!asset||isOrganizationalAsset(asset))return null;
+  const asset=store.get(id);if(!asset||asset.packageEvidence?.projectBackup||isOrganizationalAsset(asset))return null;
   const rows=members(asset).map(member=>store.getRaw(member)).filter((row):row is AssetRecord=>!!row);
   const rejectedUrls=[...new Set(rows.flatMap(row=>row.online.rejectedUrls||[]))];
   const manual=rows.some(row=>row.manual.matchingMode==='manual')?{...asset.manual,matchingMode:'manual' as const}:asset.manual;

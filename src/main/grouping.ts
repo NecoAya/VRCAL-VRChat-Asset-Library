@@ -1,4 +1,5 @@
 import path from 'node:path';
+import {mergePackages} from './package-evidence';
 import {AssetRecord,AvatarEvidence,ManualInfo,LocalMember} from '../shared/contracts';
 import {inferAvatars,isAvatarName,normalizeName} from './hints';
 import {boothProductId,extractBoothIds,creatorClue,canonicalCreator,fileVersion,packageClue,canonicalSourceKey} from './matching';
@@ -92,7 +93,7 @@ function aggregate(records:AssetRecord[]):AssetRecord {
   if(records.some(record=>record.manual.favorite!==undefined))manual.favorite=records.some(record=>record.manual.favorite);
   if(records.some(record=>record.manual.matchingMode==='manual'))manual.matchingMode='manual';
   const evidence=mergeEvidence(records),members:LocalMember[]=sorted.map(({id,path,name,kind,missing,manual,mtimeMs})=>({id,path,name,kind,missing,manual:{...manual},version:fileVersion(name),mtimeMs}));
-  return {...representative,name:wrapperDisplayName(representative),manual,online:{...online},size:records.reduce((sum,record)=>sum+record.size,0),missing:records.every(record=>record.missing),members,localEvidence:evidence,localAvatars:unique(evidence.map(entry=>entry.avatar)),compatibilityComplete:records.every(record=>record.compatibilityComplete===true)&&evidence.length>0,aggregationKey:representative.id,hintUrls:unique(records.flatMap(record=>record.hintUrls)),localNameHints:unique(records.flatMap(record=>record.localNameHints??[])).slice(0,20),previewFile:representative.previewFile??records.find(record=>record.previewFile)?.previewFile,updatedAt:records.map(record=>record.updatedAt).sort().at(-1)!};
+  return {...representative,packageEvidence:mergePackages(records.filter(r=>!r.missing).map(r=>r.packageEvidence)),name:wrapperDisplayName(representative),manual,online:{...online},size:records.reduce((sum,record)=>sum+record.size,0),missing:records.every(record=>record.missing),members,localEvidence:evidence,localAvatars:unique(evidence.map(entry=>entry.avatar)),compatibilityComplete:records.every(record=>record.compatibilityComplete===true)&&evidence.length>0,aggregationKey:representative.id,hintUrls:unique(records.flatMap(record=>record.hintUrls)),localNameHints:unique(records.flatMap(record=>record.localNameHints??[])).slice(0,20),previewFile:representative.previewFile??records.find(record=>record.previewFile)?.previewFile,updatedAt:records.map(record=>record.updatedAt).sort().at(-1)!};
 }
 
 /** Display projection only. Original rows and their persistent IDs stay intact. */

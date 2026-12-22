@@ -14,12 +14,13 @@ import {projectAssets} from './grouping';
 import {SearchIndex,normalizeSearch} from './search';
 import {isOrganizationalAsset} from './organization';
 import {inferLocalCategory,inferProductCategory,normalizeCategory,officialProductCategory} from './hints';
-import {boothProductId} from './matching';
+import {boothProductId,canonicalSourceKey,MATCH_RULE_VERSION} from './matching';
+import {cleanPackageEvidence} from './package-evidence';
 import {validateWrapper} from './wrappers';
 import {normalizeSourceRoots,sourcePathKey,sourcePathActive,assertSourceSeparation} from './source-roots';
 import {MANAGED_DOWNLOAD_DIRECTORY} from './download-folders';
 
-export type ScanInput=Pick<AssetRecord,'path'|'name'|'group'|'kind'|'size'|'mtimeMs'|'localCategory'|'localAvatars'|'hintUrls'|'previewFile'|'localEvidence'|'compatibilityComplete'|'localNameHints'|'fileIdentity'|'wrapper'>;
+export type ScanInput=Pick<AssetRecord,'path'|'name'|'group'|'kind'|'size'|'mtimeMs'|'localCategory'|'localAvatars'|'hintUrls'|'previewFile'|'localEvidence'|'compatibilityComplete'|'localNameHints'|'fileIdentity'|'wrapper'|'packageEvidence'>;
 const kinds=['folder','archive','unitypackage','file','unity-project'];
 const statuses=['pending','matched','review','not-found','failed','blocked'];
 const validDownloadConcurrency=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=1&&value<=6;
@@ -121,7 +122,7 @@ export class Store {
     if(saved)try{const data=JSON.parse(saved.value);if(Array.isArray(data.roots)){const loaded=normalizeSourceRoots(data.roots),detached=normalizeSourceRoots(data.detachedRoots??[]);assertSourceSeparation(this.dataDir,[...loaded,...detached],typeof data.backupDir==='string'&&path.isAbsolute(data.backupDir)?data.backupDir:undefined);assertSafeWrite(this.dataDir,this.dataDir,['E:\\VRChat',...loaded,...detached]);this.rootPaths=loaded;this.detachedRootPaths=detached}}catch(error){this.noteRecovery({kind:'settings',key:'app',record:saved.value,error:'设置记录损坏，原记录已保留。'})}
     this.loadRaw();this.search=new SearchIndex(this.db);for(const entry of this.recoveryRecords())this.recoveryWarnings.push(`${entry.kind} ${entry.key} 的损坏记录已原样保全；有效资料保持可用。`);
   }
-  private loadRaw():void {this.coverReferences=undefined;this.projection=undefined;this.raw.clear();this.groups.clear();this.paths.clear();this.identities.clear();for(const row of this.db.prepare('SELECT id,path,record FROM assets').all() as {id:string;path:string;record:string}[])try{const value=JSON.parse(row.record);if(!value||typeof value.path!=='string'||!path.isAbsolute(value.path)||typeof value.name!=='string'||!kinds.includes(value.kind))throw new Error('素材记录结构无效');const scanCover=value.scanCover===true&&value.kind==='file'&&/\.(?:png|jpe?g|webp|gif|bmp)$/i.test(value.path);delete value.scanCover;const now=new Date().toISOString(),asset:StoredAsset={...value,...(scanCover?{scanCover:true}:{}),recycledAt:recycledAt(value.recycledAt),id:row.id,path:path.resolve(value.path),group:typeof value.group==='string'?value.group:'本地',size:Math.max(0,Number(value.size)||0),mtimeMs:Number(value.mtimeMs)||0,missing:value.missing===true,localCategory:localCategory(value),createdAt:typeof value.createdAt==='string'?value.createdAt:now,updatedAt:typeof value.updatedAt==='string'?value.updatedAt:now,manual:manualInfo(value.manual??{}),online:onlineInfo(value.online),localAvatars:cleanStrings(value.localAvatars),localEvidence:Array.isArray(value.localEvidence)?cleanEvidence(value.localEvidence):undefined,compatibilityComplete:value.compatibilityComplete===true,hintUrls:cleanStrings(value.hintUrls,20),localNameHints:cleanLocalNameHints(value.localNameHints),fileIdentity:cleanIdentity(value.fileIdentity),wrapper:validateWrapper(value.wrapper,value.path)};this.raw.set(row.id,asset);this.groups.set(row.id,asset.group);this.paths.set(this.pathKey(asset.path),row.id);this.indexIdentity(asset,true);}catch(error){const message=error instanceof Error?error.message:'记录损坏';this.recoveryWarnings.push(`素材记录 ${row.id} 无法读取；原数据保留，可从备份恢复。`);this.db.prepare('INSERT INTO damaged_records(id,record,error) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET record=excluded.record,error=excluded.error').run(row.id,row.record,message)}this.invalidate();}
+  private loadRaw():void {this.coverReferences=undefined;this.projection=undefined;this.raw.clear();this.groups.clear();this.paths.clear();this.identities.clear();for(const row of this.db.prepare('SELECT id,path,record FROM assets').all() as {id:string;path:string;record:string}[])try{const value=JSON.parse(row.record);if(!value||typeof value.path!=='string'||!path.isAbsolute(value.path)||typeof value.name!=='string'||!kinds.includes(value.kind))throw new Error('素材记录结构无效');const scanCover=value.scanCover===true&&value.kind==='file'&&/\.(?:png|jpe?g|webp|gif|bmp)$/i.test(value.path);delete value.scanCover;const now=new Date().toISOString(),asset:StoredAsset={...value,...(scanCover?{scanCover:true}:{}),recycledAt:recycledAt(value.recycledAt),id:row.id,path:path.resolve(value.path),group:typeof value.group==='string'?value.group:'本地',size:Math.max(0,Number(value.size)||0),mtimeMs:Number(value.mtimeMs)||0,missing:value.missing===true,localCategory:localCategory(value),createdAt:typeof value.createdAt==='string'?value.createdAt:now,updatedAt:typeof value.updatedAt==='string'?value.updatedAt:now,manual:manualInfo(value.manual??{}),online:onlineInfo(value.online),localAvatars:cleanStrings(value.localAvatars),localEvidence:Array.isArray(value.localEvidence)?cleanEvidence(value.localEvidence):undefined,compatibilityComplete:value.compatibilityComplete===true,hintUrls:cleanStrings(value.hintUrls,20),localNameHints:cleanLocalNameHints(value.localNameHints),packageEvidence:cleanPackageEvidence(value.packageEvidence),fileIdentity:cleanIdentity(value.fileIdentity),wrapper:validateWrapper(value.wrapper,value.path)};this.raw.set(row.id,asset);this.groups.set(row.id,asset.group);this.paths.set(this.pathKey(asset.path),row.id);this.indexIdentity(asset,true);}catch(error){const message=error instanceof Error?error.message:'记录损坏';this.recoveryWarnings.push(`素材记录 ${row.id} 无法读取；原数据保留，可从备份恢复。`);this.db.prepare('INSERT INTO damaged_records(id,record,error) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET record=excluded.record,error=excluded.error').run(row.id,row.record,message)}this.invalidate();}
   private pathKey(value:string):string {const resolved=path.resolve(value);return process.platform==='win32'?resolved.toLowerCase():resolved}
   private identityKey(record:Pick<AssetRecord,'kind'|'fileIdentity'|'path'>):string|undefined {const identity=record.fileIdentity;return identity?`${record.kind}:${['folder','unity-project'].includes(record.kind)?'directory':path.extname(record.path).toLowerCase()}:${identity.device}:${identity.inode}:${identity.birthtime}`:undefined}
   private indexIdentity(record:AssetRecord,add:boolean):void {const key=this.identityKey(record);if(!key)return;const ids=this.identities.get(key)??new Set<string>();if(add)ids.add(record.id);else ids.delete(record.id);if(ids.size)this.identities.set(key,ids);else this.identities.delete(key)}
@@ -208,9 +209,50 @@ export class Store {
     if(existing?.recycledAt&&absent(source))return clone(existing);
     let id=existing?.id??assetId(source);if(!existing&&this.raw.has(id))id=crypto.randomUUID();
     const record:AssetRecord={...input,localCategory:localCategory(input),localNameHints:cleanLocalNameHints(input.localNameHints),fileIdentity:Object.hasOwn(input,'fileIdentity')?identity:existing?.fileIdentity,wrapper:Object.hasOwn(input,'wrapper')?validateWrapper(input.wrapper,source):existing?.wrapper,path:source,id,missing:false,recycledAt:undefined,manual:existing?.manual??{},online:existing?.online??{status:'pending'},createdAt:existing?.createdAt??now,updatedAt:existing?.updatedAt??now};
+    record.packageEvidence=cleanPackageEvidence(input.packageEvidence);
+    if(record.packageEvidence?.projectBackup){
+      // Restoring a detected backup is an explicit per-record override.
+      if(!existing?.packageEvidence?.projectBackup)record.manual={...record.manual,hidden:true};
+    }else if(existing&&!record.manual.sourceUrl&&!record.online.confirmedSource&&record.manual.matchingMode!=='manual'
+        &&(record.packageEvidence?.products.length||record.packageEvidence?.marketplace)
+        &&JSON.stringify(existing.packageEvidence)!==JSON.stringify(record.packageEvidence)){
+      if(['failed','not-found'].includes(record.online.status))record.online={...record.online,status:'pending'};
+      if(record.online.status==='review')record.online={...record.online,matchingCheckedVersion:undefined};
+    }
     if(existing&&!input.previewFile)record.previewFile=existing.previewFile;
     const unchanged=existing&&JSON.stringify({...record,updatedAt:''})===JSON.stringify({...existing,updatedAt:''});
     if(!unchanged){record.updatedAt=now;this.put(record)}return record;
+  }
+  /** Reuse only unambiguous, confirmed sources. Do not copy a user's annotations. */
+  reuseConfirmedPackages(scanned:Set<string>):void {
+    const byHash=new Map<string,Map<string,OnlineInfo>>();
+    const targets:AssetRecord[]=[];
+    for(const row of this.raw.values()){
+      const hash=row.packageEvidence?.fingerprint;
+      if(!hash||row.missing||row.packageEvidence?.mixed||!this.visible(row)||row.online.rematchRequested)continue;
+      const {online,manual}=row;
+      if(online.status==='matched'&&online.confirmedSource&&online.url&&
+        (!manual.sourceUrl||canonicalSourceKey(manual.sourceUrl)===canonicalSourceKey(online.url))){
+        if(!boothProductId(online.url)&&!/^https:\/\/(?:www\.)?goofish\.com\/item\?id=\d+$/.test(online.url))continue;
+        const matches=byHash.get(hash)??new Map<string,OnlineInfo>();
+        matches.set(canonicalSourceKey(online.url),online);
+        byHash.set(hash,matches);
+      }else if(scanned.has(row.id)&&!manual.sourceUrl&&manual.matchingMode!=='manual'&&!online.confirmedSource&&
+        ['pending','not-found','failed','review'].includes(online.status))targets.push(row);
+    }
+    const now=new Date().toISOString();
+    this.transaction(()=>{
+      for(const row of targets){
+        const matches=byHash.get(row.packageEvidence!.fingerprint!);
+        if(matches?.size!==1)continue;
+        const [key,info]=[...matches][0];
+        if(row.online.rejectedUrls?.some(url=>canonicalSourceKey(url)===key))continue;
+        if(row.packageEvidence?.marketplace&&boothProductId(info.url))continue;
+        const online:OnlineInfo={...info,confirmedSource:false,candidates:[],message:undefined,rejectedUrls:row.online.rejectedUrls,
+          matchEvidence:{method:'known-source',signals:['文件内容与库中已确认来源的素材完全一致（SHA-256）'],ruleVersion:MATCH_RULE_VERSION,recordedAt:now}};
+        this.put({...row,online,updatedAt:now});
+      }
+    });
   }
   markScanMissing(root:string,seen:Set<string>,excluded:string[]):void {
     this.transaction(()=>{for(const source of this.raw.values())if(this.active(source)&&isWithin(source.path,root)&&!seen.has(source.id)&&!excluded.some(dir=>isWithin(source.path,dir))){const missing=source.scanContainer||isOrganizationalAsset(source)?absent(source.path):true;if(source.missing!==missing){const record=clone(source);record.missing=missing;record.updatedAt=new Date().toISOString();this.put(record)}}});
@@ -365,8 +407,8 @@ export class Store {
       let reference=path.resolve(entry.path),id=stableId(entry.id)?entry.id:assetId(reference);const atPath=this.paths.get(this.pathKey(reference));if(atPath)id=atPath;
       const existing=this.raw.get(id);if(existing&&existing.path!==reference&&(!sourcePathActive(existing.path,nextRoots,nextDetachedRoots)||!absent(existing.path)))reference=existing.path;
       if(used.has(id)||paths.has(this.pathKey(reference)))throw new Error('备份存在重复的素材身份或路径。');used.add(id);paths.add(this.pathKey(reference));if(typeof entry.id==='string')idMap.set(entry.id,id);idMap.set(assetId(entry.path),id);
-      const now=new Date().toISOString(),record:StoredAsset={...(entry.scanContainer===true?{scanContainer:true}:{}),...(entry.scanCover===true&&entry.kind==='file'&&/\.(?:png|jpe?g|webp|gif|bmp)$/i.test(reference)?{scanCover:true}:{}),id,path:reference,recycledAt:existing?.recycledAt??recycledAt(entry.recycledAt),name:typeof entry.name==='string'?entry.name.slice(0,1000):path.basename(reference),group:typeof entry.group==='string'?entry.group.slice(0,500):'导入',kind:entry.kind,size:Math.max(0,Number(entry.size)||0),mtimeMs:Number(entry.mtimeMs)||0,missing:sourcePathActive(reference,nextRoots,nextDetachedRoots)?absent(reference):entry.missing===true,localCategory:normalizeCategory(entry.localCategory)??'未分类',localAvatars:cleanStrings(entry.localAvatars),localEvidence:Array.isArray(entry.localEvidence)?cleanEvidence(entry.localEvidence):undefined,compatibilityComplete:entry.compatibilityComplete===true,hintUrls:cleanStrings(entry.hintUrls,20),localNameHints:cleanLocalNameHints(entry.localNameHints),fileIdentity:cleanIdentity(entry.fileIdentity),wrapper:validateWrapper(entry.wrapper,reference),previewFile:typeof entry.previewFile==='string'?entry.previewFile:undefined,manual:manualInfo(entry.manual??{}),online:onlineInfo(entry.online),createdAt:typeof entry.createdAt==='string'?entry.createdAt:now,updatedAt:now};
-      if(existing&&reference===existing.path&&reference!==path.resolve(entry.path))for(const key of ['path','name','group','kind','size','mtimeMs','localCategory','localAvatars','localEvidence','compatibilityComplete','hintUrls','localNameHints','fileIdentity','wrapper','missing'] as const)(record as any)[key]=clone(existing[key]);
+      const now=new Date().toISOString(),record:StoredAsset={...(entry.scanContainer===true?{scanContainer:true}:{}),...(entry.scanCover===true&&entry.kind==='file'&&/\.(?:png|jpe?g|webp|gif|bmp)$/i.test(reference)?{scanCover:true}:{}),id,path:reference,recycledAt:existing?.recycledAt??recycledAt(entry.recycledAt),name:typeof entry.name==='string'?entry.name.slice(0,1000):path.basename(reference),group:typeof entry.group==='string'?entry.group.slice(0,500):'导入',kind:entry.kind,size:Math.max(0,Number(entry.size)||0),mtimeMs:Number(entry.mtimeMs)||0,missing:sourcePathActive(reference,nextRoots,nextDetachedRoots)?absent(reference):entry.missing===true,localCategory:normalizeCategory(entry.localCategory)??'未分类',localAvatars:cleanStrings(entry.localAvatars),localEvidence:Array.isArray(entry.localEvidence)?cleanEvidence(entry.localEvidence):undefined,compatibilityComplete:entry.compatibilityComplete===true,hintUrls:cleanStrings(entry.hintUrls,20),localNameHints:cleanLocalNameHints(entry.localNameHints),packageEvidence:cleanPackageEvidence(entry.packageEvidence),fileIdentity:cleanIdentity(entry.fileIdentity),wrapper:validateWrapper(entry.wrapper,reference),previewFile:typeof entry.previewFile==='string'?entry.previewFile:undefined,manual:manualInfo(entry.manual??{}),online:onlineInfo(entry.online),createdAt:typeof entry.createdAt==='string'?entry.createdAt:now,updatedAt:now};
+      if(existing&&reference===existing.path&&reference!==path.resolve(entry.path))for(const key of ['path','name','group','kind','size','mtimeMs','localCategory','localAvatars','localEvidence','compatibilityComplete','hintUrls','localNameHints','packageEvidence','fileIdentity','wrapper','missing'] as const)(record as any)[key]=clone(existing[key]);
       for(const container of [record.manual,record.online,record,...(record.online.candidates??[])])for(const key of ['coverFile','previewFile'] as const){const value=(container as any)[key];if(value)safeCoverPath(this.dataDir,value)}return record;
     });
     if(downloads.size!==usedDownloads.size)throw new Error('备份下载白名单必须对应已登记的下载文件。');

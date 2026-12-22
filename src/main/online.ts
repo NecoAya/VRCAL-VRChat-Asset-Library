@@ -7,6 +7,7 @@ import {loadHtml} from './html-parser';
 import type { AssetRecord, Category, OnlineInfo, ProductCandidate, QueueProgress, TransferProgress, TransferSummary, SpeedSample, MatchEvidence } from '../shared/contracts';
 import { assertSafeWrite, writeOwnedAtomic } from './safety';
 import { inferAvatars, inferProductCategory,officialProductCategory } from './hints';
+import {packageAgrees,packageQueries,packageSuggestion} from './package-evidence';
 import { TransferMeter } from './transfer';
 import { searchClue, searchClues,searchQueries,filenameIdentityConflict, candidateScore, extractBoothIds, boothProductId, canonicalSourceKey, canonicalCreator, MATCH_RULE_VERSION } from './matching';
 export { searchClue, searchClues, candidateScore, extractBoothIds } from './matching';
@@ -20,6 +21,8 @@ interface Persisted { tasks:Task[]; activeTasks?:Task[]; paused:boolean; complet
 export interface QueueDependencies {
   dataDir:string; roots:()=>string[]; all:()=>AssetRecord[]; get:(id:string)=>AssetRecord|null;
   updateOnline:(id:string, patch:Partial<OnlineInfo>)=>void; fetch:Fetch;
+  /** Resolve the actual Electron session route for a public BOOTH request. */
+  resolveProxy?:(url:string)=>Promise<string>;
   concurrency?:()=>number;
   canonicalId?:(id:string)=>string|undefined;
   onProgress?:(progress:QueueProgress)=>void; onChange?:()=>void;
@@ -41,6 +44,16 @@ export function publicHttpsUrl(raw:string):URL {
   if (url.protocol !== 'https:' || url.username || url.password || (url.port && url.port !== '443') || isIP(hostname.replace(/^\[|\]$/g,'')) || !hostname.includes('.') || /(?:^|\.)(localhost|local|internal|test|invalid|example|onion)$/.test(hostname)) throw new Error('仅允许公开网站的 HTTPS 网址');
   if (/\/(?:users\/sign_in|login|signin|age[_-]?check|adult[_-]?check|accounts)(?:\/|$)/i.test(url.pathname)) throw new Error('不能读取登录或年龄验证页面');
   url.hash = ''; return url;
+}
+// DNS can return a synthetic address when an explicit HTTP proxy resolves the
+// destination. Require a proxy-only route and a known public BOOTH endpoint.
+// A private IP, an arbitrary host, a direct fallback or a mixed DNS answer fails.
+export function boothProxyRoute(url:URL,addresses:string[],route:string):boolean {
+  if(!addresses.length||!addresses.every(a=>isIP(a)===4&&/^198\.(?:18|19)\./.test(a)))return false;
+  if(!/^(?:PROXY|HTTPS) (?:127\.0\.0\.1|localhost|\[::1\]):[1-9]\d{0,4}$/i.test(route.trim()))return false;
+  if(url.protocol!=='https:'||url.port||url.username||url.password)return false;
+  if(url.hostname==='booth.pm')return /^\/(?:(?:ja|en|zh-cn|zh-tw|ko)\/)?(?:items\/\d{1,12}\/?|search\/[^/]+)$/.test(url.pathname);
+  return url.hostname==='booth.pximg.net'&&/^\/[a-f0-9-]+\/i\/\d+\/[a-z0-9_.-]+$/i.test(url.pathname);
 }
 export function isPublicAddress(address:string):boolean {
   const ip=address.toLowerCase();
@@ -314,7 +327,9 @@ export class EnrichmentQueue {
     if(method==='known-source')signals.push('刷新已登记商品来源；不视为新增人工确认');
     if(method==='booth-download')signals.push('BOOTH 内置下载记录提供明确商品来源');
     if(id&&extractBoothIds(asset.name).includes(id))signals.push('文件名商品编号与 BOOTH '+id+' 一致');
-    if(method==='child-package'){
+    if(method==='child-package'&&asset.packageEvidence?.products.some(h=>packageAgrees(h,product))){
+      signals.push('包内商品名和作者与商品页一致');
+    }else if(method==='child-package'){
       const localName=asset.localNameHints?.find(name=>id&&extractBoothIds(name).includes(id)||candidateScore(name,product)>=.95);
       signals.push(localName?'子包线索：'+localName.slice(0,160):'浅层本地包名提供商品线索');signals.push('原文件仍保持独立，未移动或合并到磁盘');
     }
@@ -444,7 +459,12 @@ export class EnrichmentQueue {
   private async validated(rawUrl:string):Promise<URL> {
     let url:URL;try{url=publicHttpsUrl(rawUrl);}catch(error){throw new UnsafeSource(error instanceof Error?error.message:'网址无效');}
     const addresses=this.deps.testing?.lookup&&process.env.NODE_ENV==='test'?await this.deps.testing.lookup(url.hostname):(await lookup(url.hostname,{all:true,verbatim:true})).map(a=>a.address);
-    if(!addresses.length||addresses.some(a=>!isPublicAddress(a)))throw new UnsafeSource('网站地址不是公开网络地址');return url;
+    if(addresses.length&&addresses.every(isPublicAddress))return url;
+    if(this.deps.resolveProxy&&['booth.pm','booth.pximg.net'].includes(url.hostname)){
+      const route=await this.deps.resolveProxy(url.href).catch(()=>'');
+      if(boothProxyRoute(url,addresses,route))return url;
+    }
+    throw new UnsafeSource('网站地址不是公开网络地址');
   }
   private resource(ctx:TaskContext,rawUrl:string,kind:'html'|'image',transferKind:TransferProgress['kind']):Promise<Resource> {
     this.check(ctx);const url=publicHttpsUrl(rawUrl).href,key=kind+':'+url;
@@ -608,13 +628,20 @@ export class EnrichmentQueue {
       if(!changedItem&&(trusted||legacy||!!boothItem(source)&&candidateScore(asset.name,product)>=.95))await this.apply(ctx,asset,product,method,trusted);
       else{this.update(ctx,{url:changedItem?source:product.url,confirmedSource:false,matchEvidence:this.evidence(asset,product,method,false)});await this.showReview(ctx,[{...product,reason:changedItem?'网址跳转到了另一商品编号，需要重新确认':this.reviewReason(asset,product)}],'来源已读取，确认后应用封面与标签');}return;
     }
+    const inspected=asset.packageEvidence;
+    if(inspected?.marketplace==='xianyu'){
+      this.update(ctx,{status:'review',matchingCheckedVersion:MATCH_RULE_VERSION,candidates:[],message:'包内有闲鱼标识。可以用闲鱼搜索核对，也可以直接粘贴商品链接。'});
+      return;
+    }
+    const identities=inspected?.products??[];
+    const agrees=(p:ProductCandidate)=>identities.some(h=>packageAgrees(h,p));
     const primaryIds=extractBoothIds(asset.name),localNames=(asset.localNameHints||[]).filter(name=>!/[\\/]/.test(name)).slice(0,20),childIds=unique(localNames.flatMap(extractBoothIds));
     const multiplePrimaryIds=primaryIds.length>1,multipleChildIds=!primaryIds.length&&childIds.length>1;
     const packageCores=unique(localNames.filter(name=>/\.(?:zip|rar|7z|unitypackage)$/i.test(name)).map(name=>compact(searchClue(name).query)).filter(core=>core.length>=4));
     const multipleChildNames=!primaryIds.length&&packageCores.length>1;
-    const ambiguousChildren=multiplePrimaryIds||multipleChildIds||multipleChildNames;
+    const ambiguousChildren=multiplePrimaryIds||multipleChildIds||multipleChildNames||inspected?.mixed;
     const names=[asset.name,...localNames.filter(name=>!primaryIds.length||extractBoothIds(name).some(id=>primaryIds.includes(id)))];
-    const score=(product:ProductCandidate)=>searchClue(asset.name).author&&candidateScore(asset.name,product)===0?0:Math.max(...names.map(name=>candidateScore(name,product)));
+    const score=(product:ProductCandidate)=>searchClue(asset.name).author&&candidateScore(asset.name,product)===0?0:Math.max(...names.map(name=>candidateScore(name,product)),...identities.map(h=>packageSuggestion(h,product)));
     const potential=(product:ProductCandidate)=>{let value=score(product);
       const verified=unique([product.author??'',...(product.authorAliases??[])].map(canonicalCreator));
       for(const name of names){const clue=searchClue(name);if(clue.author&&!verified.includes(canonicalCreator(clue.author)))continue;
@@ -624,36 +651,62 @@ export class EnrichmentQueue {
     const products=new Map<string,ParsedProduct>(),unverified=new Map<string,ProductCandidate>(),redirected=new Set<string>();let lastError:unknown;
     const key=(url:string)=>boothItem(url)||url;
     const ranked=()=>[...products.values()].filter(product=>!this.rejected(asset.id,product.url)).map(p=>({p,score:score(p)})).sort((a,b)=>b.score-a.score);
-    const automatic=()=>{const list=ranked();const exact=primaryIds.length===1?[...products.values()].find(p=>boothItem(p.url)===primaryIds[0]&&!redirected.has(p.url)&&!this.rejected(asset.id,p.url)&&!filenameIdentityConflict(asset.name,p)):undefined;if(exact)return exact;
+    const automatic=()=>{
+      if(inspected?.mixed)return;
+      const list=ranked();
+      // A base avatar, credit or a different edition cannot override the package author.
+      if(identities.length&&(!list[0]||!agrees(list[0].p)||list[0].score<.95))return;
+      if(identities.length&&primaryIds.length&&!primaryIds.includes(boothItem(list[0].p.url)||''))return;
+      if(identities.length&&multipleChildNames&&!primaryIds.length&&candidateScore(asset.name,list[0].p)<.95)return;
+      const exact=primaryIds.length===1?[...products.values()].find(p=>boothItem(p.url)===primaryIds[0]&&!redirected.has(p.url)&&!this.rejected(asset.id,p.url)&&!filenameIdentityConflict(asset.name,p)):undefined;if(exact&&(!identities.length||agrees(exact)))return exact;
       return !multiplePrimaryIds&&!multipleChildIds&&list[0]?.score>=.95&&!redirected.has(list[0].p.url)&&(!multipleChildNames||candidateScore(asset.name,list[0].p)>=.95)&&(list.length===1||list[0].score-list[1].score>=.12)&&![...unverified.values()].some(candidate=>!this.rejected(asset.id,candidate.url)&&potential(candidate)>=list[0].score-.12)?list[0].p:undefined;};
-    const methodFor=(product:ProductCandidate):MatchEvidence['method']=>primaryIds.includes(boothItem(product.url)||'')?'filename-id':localNames.some(name=>extractBoothIds(name).includes(boothItem(product.url)||'')||candidateScore(name,product)>=.95)&&candidateScore(asset.name,product)<.95?'child-package':asset.hintUrls.some(url=>canonicalSourceKey(url)===canonicalSourceKey(product.url))?'readme-link':'name-search';
+    const methodFor=(product:ProductCandidate):MatchEvidence['method']=>primaryIds.includes(boothItem(product.url)||'')?'filename-id':agrees(product)?'child-package':localNames.some(name=>extractBoothIds(name).includes(boothItem(product.url)||'')||candidateScore(name,product)>=.95)&&candidateScore(asset.name,product)<.95?'child-package':asset.hintUrls.some(url=>canonicalSourceKey(url)===canonicalSourceKey(product.url))?'readme-link':'name-search';
     const read=async(url:string)=>{const id=key(url);if(products.has(id)||this.rejected(asset.id,url)){unverified.delete(id);return;}try{const p=await this.product(ctx,url);if(boothItem(url)&&boothItem(url)!==boothItem(p.url))redirected.add(p.url);if(!this.rejected(asset.id,p.url))products.set(key(p.url),p);unverified.delete(id);}catch(error){if(error instanceof QueuePaused||error instanceof UnsafeSource||error instanceof RequestFailure&&(error.code==='blocked'||error.retryAfter!==undefined))throw error;lastError=error;}};
     // Filename IDs precede README credits; locale/shop variants are one item.
     const explicit=new Map<string,string>();
     for(const id of [...primaryIds,...childIds])if(!explicit.has(id))explicit.set(id,'https://booth.pm/zh-cn/items/'+id);
-    for(const url of asset.hintUrls){const id=boothItem(url);if(id&&!explicit.has(id))explicit.set(id,url);}
+    // Credits often point to the avatar or a required tool. Search the package
+    // first, and use these item numbers only as a fallback on the public host.
+    const credits=new Set<string>();
+    for(const url of asset.hintUrls){
+      const id=boothItem(url);
+      if(!id||explicit.has(id))continue;
+      if(identities.length)credits.add(id);else explicit.set(id,url);
+    }
     for(const [id,url] of [...explicit].slice(0,5)){
       await read(url);
       const match=automatic();if(match&&primaryIds.length===1&&id===primaryIds[0]){await this.apply(ctx,asset,match,methodFor(match));return;}
     }
     const direct=automatic();if(direct){await this.apply(ctx,asset,direct,methodFor(direct));return;}
     const otherSource=asset.hintUrls.find(url=>{try{return !boothItem(url)&&!!publicHttpsUrl(url);}catch{return false;}});
-    if(!explicit.size&&otherSource&&!this.rejected(asset.id,otherSource)){const p=await this.product(ctx,otherSource);this.update(ctx,{url:p.url,matchEvidence:this.evidence(asset,p,'readme-link')});await this.showReview(ctx,[{...p,reason:'本地说明中的其他网站来源，请核对'}],'其他网站来源已读取，需要手动确认');return;}
+    if(!identities.length&&!explicit.size&&otherSource&&!this.rejected(asset.id,otherSource)){const p=await this.product(ctx,otherSource);this.update(ctx,{url:p.url,matchEvidence:this.evidence(asset,p,'readme-link')});await this.showReview(ctx,[{...p,reason:'本地说明中的其他网站来源，请核对'}],'其他网站来源已读取，需要手动确认');return;}
     // A dead ID or README dependency does not suppress filename searching.
-    const queries=unique(names.flatMap(searchQueries)).slice(0,3);
+    const queries=unique([...identities.map(h=>packageQueries(h)[0]),...identities.flatMap(packageQueries),...names.flatMap(searchQueries)]).filter(Boolean).slice(0,3);
     for(const query of queries){
       try{
         const result=await this.html(ctx,'https://booth.pm/ja/search/'+encodeURIComponent(query),'search');
-        const found=parseSearch(result.html,result.url).filter(candidate=>!this.rejected(asset.id,candidate.url)&&potential(candidate)>0).sort((a,b)=>potential(b)-potential(a));
+        const results=parseSearch(result.html,result.url).filter(candidate=>!this.rejected(asset.id,candidate.url)&&potential(candidate)>0).sort((a,b)=>potential(b)-potential(a));
+        // Avoid loading unrelated listings when an author and a localized title
+        // already identify a shop. Still compare all high-scoring rival editions.
+        const sameShop=results.filter(p=>identities.some(h=>packageSuggestion(h,p)>=.84));
+        const found=sameShop.length?results.filter(p=>sameShop.includes(p)||potential(p)>=.88):results;
         for(const candidate of found)if(!products.has(key(candidate.url)))unverified.set(key(candidate.url),candidate);
         for(const candidate of found.slice(0,8)){await read(candidate.url);const ready=automatic();if(ready){await this.apply(ctx,asset,ready,methodFor(ready));return;}}
         const match=automatic();if(match){await this.apply(ctx,asset,match,methodFor(match));return;}
       }catch(error){if(error instanceof QueuePaused||error instanceof UnsafeSource||error instanceof RequestFailure&&(error.code==='blocked'||error.retryAfter!==undefined))throw error;lastError=error;}
     }
+    if(credits.size&&!ranked().some(v=>v.score>=.84)){
+      for(const id of [...credits].slice(0,Math.max(0,5-explicit.size)))await read('https://booth.pm/ja/items/'+id);
+      const match=automatic();if(match){await this.apply(ctx,asset,match,methodFor(match));return;}
+    }
     if(task.correction&&asset.online.status==='review'&&lastError)throw lastError;
     const review=ranked().filter(({p,score})=>score>0||redirected.has(p.url)||primaryIds.includes(boothItem(p.url)||'')||childIds.includes(boothItem(p.url)||'')).slice(0,5).map(({p})=>({...p,reason:redirected.has(p.url)?'网址跳转到了另一商品编号，需要重新确认':this.reviewReason(asset,p)}));
     if(review.length){this.update(ctx,{matchEvidence:this.evidence(asset,review[0],methodFor(review[0]))});await this.showReview(ctx,review,multiplePrimaryIds?'文件名包含多个商品编号，请确认具体商品':ambiguousChildren?'文件夹包含不同商品的包名或编号，请核对对应商品':'候选商品已找到，但名称或作者仍需确认');return;}
-    if(otherSource&&!this.rejected(asset.id,otherSource)){const p=await this.product(ctx,otherSource);this.update(ctx,{url:p.url,matchEvidence:this.evidence(asset,p,'readme-link')});await this.showReview(ctx,[{...p,reason:'本地说明中的其他网站来源，请核对'}],'其他网站来源已读取，需要手动确认');return;}
+    if(!identities.length&&otherSource&&!this.rejected(asset.id,otherSource)){const p=await this.product(ctx,otherSource);this.update(ctx,{url:p.url,matchEvidence:this.evidence(asset,p,'readme-link')});await this.showReview(ctx,[{...p,reason:'本地说明中的其他网站来源，请核对'}],'其他网站来源已读取，需要手动确认');return;}
+    if(identities.length&&!asset.online.candidates?.length&&!lastError){
+      this.update(ctx,{status:'review',matchingCheckedVersion:MATCH_RULE_VERSION,candidates:[],message:inspected?.mixed?'包内有多个商品，请分别核对来源。':'找到了包内作者和名称，暂未找到能确认的商品页。'});
+      return;
+    }
     if(task.correction&&asset.online.status==='review'){
       const previous=(asset.online.candidates??[]).filter(candidate=>!this.rejected(asset.id,candidate.url));
       if(previous.length)await this.showReview(ctx,previous,'本次未找到更可靠的来源，保留原待确认候选');

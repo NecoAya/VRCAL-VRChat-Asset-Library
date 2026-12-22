@@ -1,4 +1,7 @@
 import fs from 'node:fs';
+import {PackageInspector} from './package-evidence';
+import {inspectFile} from './package-file';
+import type {PackageEvidence} from '../shared/contracts';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import {AssetKind,FileListing,ScanProgress,AvatarEvidence,ManualAddResult} from '../shared/contracts';
@@ -25,7 +28,7 @@ const pause=()=>new Promise<void>(resolve=>setImmediate(resolve));
 const isPackage=(name:string)=>/\.(?:zip|rar|7z|unitypackage)$/i.test(name);
 const isImage=(name:string)=>/\.(?:png|jpe?g|webp|gif|bmp)$/i.test(name);
 const packagesFirst=<T extends {name:string}>(entries:T[])=>entries.sort((a,b)=>Number(isPackage(b.name))-Number(isPackage(a.name)));
-type Metadata={size:number;urls:string[];preview?:string;localEvidence:AvatarEvidence[];compatibilityComplete:boolean;localNameHints:string[]};
+type Metadata={size:number;packageEvidence?:PackageEvidence;urls:string[];preview?:string;localEvidence:AvatarEvidence[];compatibilityComplete:boolean;localNameHints:string[]};
 const EVIDENCE_FILE=/\.(?:zip|rar|7z|unitypackage|fbx|blend|vrm|obj|prefab|mat|anim|controller|png|jpe?g|webp|psd|spp)$/i;
 
 export class Scanner {
@@ -33,7 +36,7 @@ export class Scanner {
   private cancelled=false;
   private scanAbort=new AbortController();
   private active:Promise<unknown>|null=null;
-  private archiveCache=new Map<string,{size:number;mtimeMs:number;listing:FileListing}>();
+  private archiveCache=new Map<string,{size:number;mtimeMs:number;ctimeMs:number;listing:FileListing}>();
   private bucketCache=new Map<string,boolean>();
   private coverPreviews=new Map<string,string>();
   private coverOwners=new Map<string,{source:string;owners:string[]}>();
@@ -82,6 +85,7 @@ export class Scanner {
       await this.registerCovers(selected.filter(source=>!directories.has(sourcePathKey(source))));
       for(const {source} of packagesFirst(selected.map(source=>({source,name:path.basename(source)})))){if(this.cancelled)break;if(normalRoots.has(sourcePathKey(source))){await this.run([source],seen);continue}const excluded:string[]=[];await this.addListed(source,path.basename(path.dirname(source)),seen,excluded,await this.project(source));if(!this.cancelled){await this.finishCompanions(source,path.basename(path.dirname(source)),seen,excluded);await this.preserveContainedRows(source,seen,excluded);this.store.markScanMissing(source,seen,excluded)}}
     }
+    if(!this.cancelled)this.store.reuseConfirmedPackages(seen);
     const ids=[...new Set([...seen].map(id=>this.store.get(id)?.id).filter((id):id is string=>!!id))];
     return {added:ids.filter(id=>!before.has(id)).length,updated:ids.filter(id=>before.has(id)).length,ids,errors:[...this.state.errors],cancelled:this.cancelled};
   }
@@ -151,13 +155,16 @@ export class Scanner {
     return false;
   }
   private async archiveEvidence(source:string,stat:fs.Stats):Promise<FileListing>{
-    const cached=this.archiveCache.get(source);if(cached?.size===stat.size&&cached.mtimeMs===stat.mtimeMs)return cached.listing;
+    const cached=this.archiveCache.get(source);if(cached?.size===stat.size&&cached.mtimeMs===stat.mtimeMs&&cached.ctimeMs===stat.ctimeMs)return cached.listing;
     const extension=path.extname(source).toLowerCase();
-    const listing=await readArchive(source,this.store.settings().roots,{limit:1000,maxBytes:32*1024*1024,maxTime:2000,signal:this.scanAbort.signal});
+    const listing=await readArchive(source,this.store.settings().roots,{inspect:true,limit:1000,maxBytes:32*1024*1024,maxTime:extension==='.unitypackage'?3000:8000,signal:this.scanAbort.signal});
     if(this.archiveCache.size>=300)this.archiveCache.delete(this.archiveCache.keys().next().value!);
-    this.archiveCache.set(source,{size:stat.size,mtimeMs:stat.mtimeMs,listing});return listing;
+    this.archiveCache.set(source,{size:stat.size,mtimeMs:stat.mtimeMs,ctimeMs:stat.ctimeMs,listing});return listing;
   }
   private async metadata(directory:string,hintRoot=directory):Promise<Metadata>{
+    const inspector=new PackageInspector();
+    inspector.noteName(path.basename(directory));
+    let backups=0,otherFiles=0,skipped=false;
     let size=0,count=0,docs=0,archives=0,complete=true;const urls=new Set<string>(),nameHints=new Set<string>();let preview:string|undefined;
     const evidence=new Map<string,AvatarEvidence>();
     const addEvidence=(name:string,file:string,basis:AvatarEvidence['basis'])=>{
@@ -178,19 +185,29 @@ export class Scanner {
         }
         if(!entry.isFile())continue;
         try{const stat=await fsp.stat(source);size+=stat.size;
+          inspector.noteName(entry.name);
+          if(!isPackage(entry.name)&&EVIDENCE_FILE.test(entry.name)&&!isImage(entry.name))otherFiles++;
           if(hintScope&&hintDepth>=0&&hintDepth<2&&nameHints.size<20&&(ARCHIVES.has(path.extname(entry.name).toLowerCase())||path.extname(entry.name).toLowerCase()==='.unitypackage'))nameHints.add(entry.name);
           if(EVIDENCE_FILE.test(entry.name)&&!PREVIEW.test(entry.name))addEvidence(entry.name,source,'filename');
           if(!preview&&PREVIEW.test(entry.name)&&/\.(png|jpe?g|webp|gif|bmp)$/i.test(entry.name)&&stat.size<25*1024*1024)preview=source;
           if(docs<12&&DOC.test(entry.name)&&/\.(txt|md|url|html?)$/i.test(entry.name)&&stat.size<128*1024){docs++;for(const url of extractUrls(await fsp.readFile(source,'utf8')))urls.add(url)}
-          if((ARCHIVES.has(path.extname(entry.name).toLowerCase())||path.extname(entry.name).toLowerCase()==='.unitypackage')&&!inferAvatars(entry.name).length){
-            if(archives++>=16){complete=false;continue}
-            try{const listing=await this.archiveEvidence(source,stat);if(listing.truncated||!listing.entries.length)complete=false;for(const file of listing.entries)if(file.directory||(EVIDENCE_FILE.test(file.name)&&!PREVIEW.test(path.posix.basename(file.name.replace(/\\/g,'/')))))addEvidence(file.name,`${source}!/${file.name}`,'archive-entry')}catch{complete=false}
+          if(isPackage(entry.name)){
+            if(archives++>=16){complete=false;skipped=true;continue}
+            try{const listing=await this.archiveEvidence(source,stat);
+              if(listing.projectBackup){backups++;nameHints.delete(entry.name);continue}
+              inspector.add(listing);
+              if(listing.truncated||!listing.entries.length)complete=false;for(const file of listing.entries)if(file.directory||(EVIDENCE_FILE.test(file.name)&&!PREVIEW.test(path.posix.basename(file.name.replace(/\\/g,'/')))))addEvidence(file.name,`${source}!/${file.name}`,'archive-entry')}catch{complete=false}
           }
         }catch{complete=false}
         if(count%100===0)await pause();
       }
     };
-    await visit(directory);if(count>=5000)this.error(directory,new Error('素材文件读取达到本次上限，部分深层内容尚未读取；请添加更具体的素材目录。'));return {size,urls:[...urls].slice(0,20),preview,localEvidence:[...evidence.values()],compatibilityComplete:complete&&evidence.size>0,localNameHints:[...nameHints]};
+    await visit(directory);
+    const packageEvidence=inspector.result();
+    if(backups&&!skipped&&count<5000&&backups===archives&&!otherFiles)packageEvidence.projectBackup=true;
+    else if(backups)packageEvidence.mixed=true;
+    for(const name of inspector.packages)if(nameHints.size<20)nameHints.add(name);
+    if(count>=5000)this.error(directory,new Error('素材文件读取达到本次上限，部分深层内容尚未读取；请添加更具体的素材目录。'));return {packageEvidence,size,urls:[...urls].slice(0,20),preview,localEvidence:[...evidence.values()],compatibilityComplete:complete&&evidence.size>0,localNameHints:[...nameHints]};
   }
   private async add(source:string,group:string,seen:Set<string>,excluded:string[],project=false,preview?:string):Promise<void>{
     if(this.cancelled||!this.store.isPathActive(source))return;
@@ -206,8 +223,26 @@ export class Scanner {
       const wrapper=stat.isDirectory()&&!project&&!containsDetached?await discoverWrapper(source,()=>this.cancelled):undefined;
       const name=path.basename(source),details:Metadata=stat.isDirectory()&&!project?await this.metadata(source,wrapper?.contentRoot):{size:stat.isFile()?stat.size:0,urls:[],localEvidence:inferAvatars(name).map(avatar=>({avatar,files:[source],basis:'filename'})),compatibilityComplete:inferAvatars(name).length>0,localNameHints:[]};
       if(wrapper)details.localNameHints=[...new Set([...wrapper.chain.slice(1).map(entry=>path.basename(entry)).filter(name=>!isGenericWrapperName(name)),...details.localNameHints])].slice(0,20);
-      if(!stat.isDirectory()&&(ARCHIVES.has(extension)||extension==='.unitypackage')&&!details.localEvidence.length){
-        try{const listing=await this.archiveEvidence(source,stat);for(const file of listing.entries)if(file.directory||(EVIDENCE_FILE.test(file.name)&&!PREVIEW.test(path.posix.basename(file.name.replace(/\\/g,'/')))))for(const avatar of inferAvatars(file.name)){const entry=details.localEvidence.find(e=>e.avatar===avatar)??{avatar,files:[],basis:'archive-entry' as const};if(entry.files.length<80)entry.files.push(`${source}!/${file.name}`);if(!details.localEvidence.includes(entry))details.localEvidence.push(entry)}details.compatibilityComplete=!listing.truncated&&listing.entries.length>0&&details.localEvidence.length>0}catch{details.compatibilityComplete=false}
+      if(kind==='archive'||kind==='unitypackage'){
+        let listing:FileListing|undefined;
+        try{listing=await this.archiveEvidence(source,stat)}catch{details.compatibilityComplete=false}
+        if(this.cancelled)return;
+        const inspector=new PackageInspector();
+        details.packageEvidence=await inspectFile(source,stat.size,listing,this.store.settings().roots,this.scanAbort.signal,inspector);
+        if(listing&&!listing.projectBackup){
+          details.localNameHints=[...inspector.packages];
+          const evidence=new Map(details.localEvidence.map(e=>[e.avatar,e]));
+          for(const file of listing.entries){
+            if(!file.directory&&(!EVIDENCE_FILE.test(file.name)||PREVIEW.test(path.posix.basename(file.name.replace(/\\/g,'/')))))continue;
+            for(const avatar of inferAvatars(file.name)){
+              const entry=evidence.get(avatar)??{avatar,files:[] as string[],basis:'archive-entry' as const};
+              if(entry.files.length<80)entry.files.push(source+'!/'+file.name);
+              evidence.set(avatar,entry);
+            }
+          }
+          details.localEvidence=[...evidence.values()];
+          details.compatibilityComplete=!listing.truncated&&listing.entries.length>0&&evidence.size>0;
+        }
       }
       if(this.cancelled)return;
       let previewFile:string|undefined;
@@ -215,9 +250,9 @@ export class Scanner {
       if(stat.isFile()&&/\.(png|jpe?g|webp|gif|bmp)$/i.test(name)&&stat.size<=25*1024*1024)details.preview=source;
       if(details.preview)try{previewFile=await copyCover(details.preview,this.store.dataDir,this.store.settings().roots)}catch{/* previews never make a source unreadable */}
       if(this.cancelled)return;
-      const record=this.store.upsertScan({path:source,name,group,kind,size:stat.isDirectory()?0:details.size,mtimeMs:stat.mtimeMs,localCategory:project?'工程':inferLocalCategory(name,details.localNameHints),localAvatars:[...new Set(details.localEvidence.map(entry=>entry.avatar))],localEvidence:details.localEvidence,compatibilityComplete:details.compatibilityComplete,hintUrls:details.urls,localNameHints:details.localNameHints,fileIdentity,previewFile,wrapper});
+      const record=this.store.upsertScan({path:source,name,group,kind,size:stat.isDirectory()?0:details.size,mtimeMs:stat.mtimeMs,localCategory:project?'工程':inferLocalCategory(name,details.localNameHints),localAvatars:[...new Set(details.localEvidence.map(entry=>entry.avatar))],localEvidence:details.localEvidence,compatibilityComplete:details.compatibilityComplete,hintUrls:details.urls,localNameHints:details.localNameHints,fileIdentity,previewFile,wrapper,packageEvidence:details.packageEvidence});
       if(previewFile&&preview&&stat.isFile()&&isPackage(name))this.coveredPackages.add(sourcePathKey(source));
-      seen.add(record.id);this.state.found++;this.emit();await pause();
+      seen.add(record.id);if(!record.packageEvidence?.projectBackup)this.state.found++;this.emit();await pause();
     }catch(error){excluded.push(source);this.error(source,error)}
   }
   private async container(directory:string,group:string,seen:Set<string>,excluded:string[],budget={remaining:5000}):Promise<void>{
@@ -278,6 +313,7 @@ export class Scanner {
     // Nested roots share a pass only if the ancestor can reach them. A detached
     // intermediate scope blocks traversal, so an explicitly active child needs
     // its own pass. Other children must not mark outer aggregation cards missing.
+    const scanned=new Set<string>();
     const settings=this.store.settings(),roots=[...new Map(settings.roots.filter(root=>!selectedRoots||selectedRoots.some(selected=>isWithin(root,selected))).map(root=>[sourcePathKey(root),root])).values()],detachedRoots=settings.detachedRoots??[];
     const direct=new Set((settings.directSources??[]).map(sourcePathKey));
     const outerRoots=roots.filter(root=>direct.has(sourcePathKey(root))||!roots.some(other=>other!==root&&this.store.isPathActive(other)&&isWithin(root,other)&&!detachedRoots.some(detached=>isWithin(detached,other)&&isWithin(root,detached)&&!this.store.isPathActive(detached))));
@@ -304,9 +340,10 @@ export class Scanner {
             }
           }else if(entry.isFile()&&(ARCHIVES.has(extension)||FILES.has(extension)))await this.addListed(source,path.basename(root),seen,excluded);
         }
-        if(!this.cancelled){await this.finishCompanions(root,path.basename(root),seen,excluded);await this.preserveContainedRows(root,seen,excluded);this.store.markScanMissing(root,seen,excluded)}for(const id of seen)visited?.add(id);
+        if(!this.cancelled){await this.finishCompanions(root,path.basename(root),seen,excluded);await this.preserveContainedRows(root,seen,excluded);this.store.markScanMissing(root,seen,excluded);for(const id of seen)scanned.add(id)}for(const id of seen)visited?.add(id);
       }catch(error:any){if(direct.has(sourcePathKey(root))&&['ENOENT','ENOTDIR'].includes(error.code))this.store.markScanMissing(root,seen,[]);this.error(root,error)}
     }
+    if(!this.cancelled&&!visited)this.store.reuseConfirmedPackages(scanned);
   }
   private async preserveContainedRows(root:string,seen:Set<string>,excluded:string[]):Promise<void>{
     const records=this.store.all(),parents=records.filter(record=>seen.has(record.id)&&record.kind==='folder');

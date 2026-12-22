@@ -26,7 +26,13 @@ export interface OnlineInfo {
 export interface ManualInfo { hidden?:boolean; title?:string; category?:Category; tags?:string[]; avatars?:string[]; favorite?:boolean; notes?:string; coverFile?:string; projectStatus?:'制作中'|'已完成'; relatedIds?:string[];sourceUrl?:string;matchingMode?:'auto'|'manual' }
 export interface LocalMember {id:string;path:string;name:string;kind:AssetKind;missing:boolean;manual?:ManualInfo;version?:string;mtimeMs?:number}
 export interface AvatarEvidence {avatar:string;files:string[];basis:'filename'|'archive-entry'|'manual'}
+export interface PackageIdentity {author:string;title:string}
+export interface PackageEvidence {
+  products:PackageIdentity[]; marketplace?:'xianyu'; shop?:string; mixed?:boolean;
+  fingerprint?:string; projectBackup?:boolean;
+}
 export interface AssetRecord {
+  packageEvidence?:PackageEvidence;
   recycledAt?:string;id:string; path:string; name:string; group:string; kind:AssetKind; size:number; mtimeMs:number; missing:boolean;
   localCategory:Category; localAvatars:string[]; hintUrls:string[]; previewFile?:string;
   manual:ManualInfo; online:OnlineInfo; createdAt:string; updatedAt:string;
@@ -71,7 +77,7 @@ export interface AppSettings extends ViewPreferences { workbenchProjectId?:strin
 export interface UpdateState {status:'idle'|'checking'|'available'|'up-to-date'|'downloading'|'ready'|'installing'|'error'|'unsupported';currentVersion:string;latestVersion?:string;releaseUrl?:string;releaseNotes?:string;receivedBytes:number;totalBytes?:number;downloadBps?:number;message?:string;canInstall:boolean;checkedAt?:string}
 export interface Snapshot { stats:Stats; scan:ScanProgress; queue:QueueProgress; settings:AppSettings;proxy?:ProxyStatus;undoAvailable?:boolean;sourceUndo?:SourceUndoInfo;warnings?:string[] }
 export interface FileEntry { name:string; size:number; directory:boolean }
-export interface FileListing { entries:FileEntry[]; truncated:boolean; message?:string }
+export interface FileListing { projectBackup?:boolean; innerPaths?:string[]; entries:FileEntry[]; truncated:boolean; message?:string }
 export type LibraryEvent = {type:'change'}|{type:'scan';progress:ScanProgress}|{type:'queue';progress:QueueProgress};
 export interface LibraryAPI {
   discoveryState():Promise<import('./discovery').DiscoveryState>;

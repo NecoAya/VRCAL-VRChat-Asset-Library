@@ -1,3 +1,4 @@
+import {inspectFile} from './package-file';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import type {BigIntStats} from 'node:fs';
@@ -68,20 +69,22 @@ export async function importCompletedDownload(store:Store,file:string,downloadDi
   if(isWithin(first.file,store.dataDir)&&/^(?:library\.sqlite(?:-(?:wal|shm))?|queue\.json)$|^cache(?:\/|$)/.test(dataRelative))throw new Error('应用资料库和封面缓存不能作为下载素材登记，请使用独立的下载文件或子目录。');
   const kind:AssetKind=extension==='.unitypackage'?'unitypackage':ARCHIVES.has(extension)?'archive':'file';
   let listing:FileListing|undefined;
-  if(extension==='.zip'||extension==='.unitypackage')try{listing=await readArchive(first.file,[first.directory],ARCHIVE_LIMITS);}catch{/* A damaged or incomplete listing must not prevent registration of the user's completed download. */}
+  if(kind!=='file')try{listing=await readArchive(first.file,[first.directory],{...ARCHIVE_LIMITS,inspect:true});}catch{/* A damaged or incomplete listing must not prevent registration of the user's completed download. */}
+  const packageEvidence=kind==='file'?undefined:await inspectFile(first.file,Number(first.stat.size),listing,[first.directory]);
   const latest=await validateDownload(first.file,first.directory,store.settings().roots);
   if(!unchanged(first.stat,latest.stat))throw new Error('下载文件在读取过程中发生变化，请等下载完成后重试。');
   const {localEvidence,localNameHints}=evidenceAndHints(first.file,listing),fileIdentity=latest.stat.ino>0n&&latest.stat.birthtimeNs>0n?{device:latest.stat.dev.toString(),inode:latest.stat.ino.toString(),birthtime:latest.stat.birthtimeNs.toString()}:undefined;
-  const record=store.upsertScan({path:first.file,name:path.basename(first.file),group:provider==='baidu'?'百度网盘下载':'BOOTH 下载',kind,size:Number(latest.stat.size),mtimeMs:Number(latest.stat.mtimeNs)/1e6,localCategory:inferCategory(path.basename(first.file)),localAvatars:[...new Set(localEvidence.map(entry=>entry.avatar))],localEvidence,compatibilityComplete:!!listing&&!listing.truncated&&listing.entries.length>0&&localEvidence.length>0,localNameHints,hintUrls:sourceUrl?[sourceUrl]:[],fileIdentity});
+  const record=store.upsertScan({packageEvidence,path:first.file,name:path.basename(first.file),group:provider==='baidu'?'百度网盘下载':'BOOTH 下载',kind,size:Number(latest.stat.size),mtimeMs:Number(latest.stat.mtimeNs)/1e6,localCategory:inferCategory(path.basename(first.file)),localAvatars:[...new Set(localEvidence.map(entry=>entry.avatar))],localEvidence,compatibilityComplete:!!listing&&!listing.truncated&&listing.entries.length>0&&localEvidence.length>0,localNameHints,hintUrls:sourceUrl?[sourceUrl]:[],fileIdentity});
   // The download owner supplies an observed product identity, not a name search
   // hint. Keep it separate from human annotations and never revive a skipped,
   // excluded, rematching or differently linked asset during a history repair.
-  if(sourceUrl&&record.manual.matchingMode!=='manual'&&!record.online.rematchRequested&&!record.online.confirmedSource&&
+  if(sourceUrl&&!packageEvidence?.projectBackup&&record.manual.matchingMode!=='manual'&&!record.online.rematchRequested&&!record.online.confirmedSource&&
      (!record.manual.sourceUrl||canonicalSourceKey(record.manual.sourceUrl)===canonicalSourceKey(sourceUrl))&&
      (!record.online.url||canonicalSourceKey(record.online.url)===canonicalSourceKey(sourceUrl))&&
      !record.online.rejectedUrls?.some(url=>canonicalSourceKey(url)===canonicalSourceKey(sourceUrl))){
     store.updateOnline(record.id,{status:'pending',url:sourceUrl,confirmedSource:true,candidates:[],matchEvidence:{method:'booth-download',signals:['BOOTH 内置下载记录提供明确商品来源'],ruleVersion:MATCH_RULE_VERSION,recordedAt:new Date().toISOString()}});
   }
+  if(!sourceUrl)store.reuseConfirmedPackages(new Set([record.id]));
   return {assetId:record.id};
 }
 

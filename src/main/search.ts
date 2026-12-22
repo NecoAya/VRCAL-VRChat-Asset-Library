@@ -37,6 +37,8 @@ export class SearchIndex {
       const fields:Field[]=[];const add=(field:Field['field'],text:string|undefined)=>{if(text)fields.push({field,text,norm:normalizeSearch(text)})};
       add('name',displayTitle(asset));add('name',asset.name);if(asset.online.title!==displayTitle(asset))add('name',asset.online.title);
       for(const member of asset.members??[])if(member.name!==asset.name&&member.name!==displayTitle(asset))add('member',member.name);for(const name of asset.localNameHints??[])add('member',name);
+      for(const p of asset.packageEvidence?.products??[]){add('member',p.title);add('author',p.author)}
+      if(asset.packageEvidence?.marketplace){add('member','闲鱼');if(asset.packageEvidence.shop)add('author',asset.packageEvidence.shop)}
       add('author',asset.online.author);add('category',displayCategory(asset));
       const tags=[...new Set(displayTags(asset).map(tag=>canonical.get(normalizeSearch(tag))??tag))];for(const tag of displayTags(asset))add('tag',tag);for(const tag of tags){add('tag',tag);for(const alias of Array.isArray(aliases[tag])?aliases[tag]:[])add('tag',alias)}
       const avatars=new Set([...asset.localAvatars,...(asset.manual.avatars??[])]);for(const avatar of new Set([...avatars,...displayAvatars(asset)]))add('avatar',avatar);

@@ -1,4 +1,7 @@
 export const HIDDEN_REMATCH_MESSAGES:Record<string,readonly [string,string]>={
+ '包内标识':['Package marker','パッケージの識別情報'],
+ '包内名称':['Name in package','パッケージ内の名前'],
+ 'Unity 工程备份':['Unity project backup','Unity プロジェクトのバックアップ'],
  '本地信息与文件 · {count} 份':['Local details and files · {count}','ローカル情報とファイル · {count} 件'],
  '手动填写商品来源':['Enter product source manually','商品の出典を手入力'],
  '跳过后移到“手动归类”，可稍后继续整理。':['Skipping moves this material to Manual organization, where you can organize it later.','スキップすると「手動整理」に移動し、後で整理を続けられます。'],
