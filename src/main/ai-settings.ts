@@ -12,7 +12,7 @@ export interface AiCipher {
 export const AI_DATA_FILES = ['ai-settings.json', 'ai-cache.json', 'ai-usage.json', 'ai-credentials.json'] as const;
 export const AI_BACKUP_EXCLUDED_FILES = ['ai-credentials.json', 'ai-cache.json', 'ai-settings.json', 'ai-usage.json'] as const;
 export interface StoredAiSettings {
-  schemaVersion: 1; enabled: boolean; classificationEnabled: boolean; diagnosticsEnabled: boolean; discoveryEnabled: boolean; matchingEnabled: boolean;
+  schemaVersion: 1; enabled: boolean; classificationEnabled: boolean; diagnosticsEnabled: boolean; discoveryEnabled: boolean; matchingEnabled: boolean; assessmentEnabled:boolean; consentAssessment:boolean;
   customProtocol: AiCustomProtocol; customBaseUrl: string; provider: AiProviderId; model: string; qwenWorkspaceId: string; dailyCallLimit: number;
   consentVersion: number | null; consentClassification: boolean; consentDiagnostics: boolean; consentDiscovery: boolean; consentMatching: boolean;
 }
@@ -42,7 +42,7 @@ export function normalizeAiBaseUrl(value: unknown): string {
   return url.href.replace(/\/+$/, '');
 }
 function validWorkspace(value: unknown): value is string { return typeof value === 'string' && (value === '' || /^[a-z0-9][a-z0-9-]{0,62}$/.test(value)); }
-const defaults = (): StoredAiSettings => ({schemaVersion:1, enabled:false, classificationEnabled:false, diagnosticsEnabled:false, discoveryEnabled:false, matchingEnabled:false, customProtocol:'openai', customBaseUrl:'', provider:'qwen', model:'qwen-plus', qwenWorkspaceId:'', dailyCallLimit:20, consentVersion:null, consentClassification:false, consentDiagnostics:false, consentDiscovery:false, consentMatching:false});
+const defaults = (): StoredAiSettings => ({schemaVersion:1, enabled:false, classificationEnabled:false, diagnosticsEnabled:false, discoveryEnabled:false, matchingEnabled:false,assessmentEnabled:false,consentAssessment:false, customProtocol:'openai', customBaseUrl:'', provider:'qwen', model:'qwen-plus', qwenWorkspaceId:'', dailyCallLimit:20, consentVersion:null, consentClassification:false, consentDiagnostics:false, consentDiscovery:false, consentMatching:false});
 
 /** Internal main-process-only configuration. Never send this instance or key() to IPC. */
 export class AiSettings {
@@ -58,7 +58,7 @@ export class AiSettings {
         if (o.schemaVersion !== 1 || !isAiProvider(o.provider) || !validModel(o.model,o.provider) || !validWorkspace(o.qwenWorkspaceId)
           || !Number.isInteger(o.dailyCallLimit) || Number(o.dailyCallLimit) < 1 || Number(o.dailyCallLimit) > 200
           || !['enabled','classificationEnabled','diagnosticsEnabled','consentClassification','consentDiagnostics'].every(k=>typeof o[k] === 'boolean')) throw new Error();
-        this.settings = {schemaVersion:1,enabled:o.enabled as boolean,classificationEnabled:o.classificationEnabled as boolean,diagnosticsEnabled:o.diagnosticsEnabled as boolean,discoveryEnabled:o.discoveryEnabled===true,matchingEnabled:o.matchingEnabled===true&&o.consentMatching===true,
+        this.settings = {schemaVersion:1,enabled:o.enabled as boolean,classificationEnabled:o.classificationEnabled as boolean,diagnosticsEnabled:o.diagnosticsEnabled as boolean,discoveryEnabled:o.discoveryEnabled===true,matchingEnabled:o.matchingEnabled===true&&o.consentMatching===true,assessmentEnabled:o.assessmentEnabled===true&&o.consentAssessment===true,consentAssessment:o.consentAssessment===true,
           customProtocol:o.customProtocol === 'anthropic' ? 'anthropic' : 'openai',customBaseUrl:o.customBaseUrl ? normalizeAiBaseUrl(o.customBaseUrl) : '',provider:o.provider,model:o.model,qwenWorkspaceId:o.qwenWorkspaceId,dailyCallLimit:Number(o.dailyCallLimit),consentVersion:o.consentVersion === AI_CONSENT_VERSION ? AI_CONSENT_VERSION : null,
           consentClassification:o.consentClassification as boolean,consentDiagnostics:o.consentDiagnostics as boolean,consentDiscovery:o.consentDiscovery===true,consentMatching:o.consentMatching===true};
         if (o.customProtocol !== undefined && o.customProtocol !== 'openai' && o.customProtocol !== 'anthropic') throw new Error();
@@ -99,10 +99,10 @@ export class AiSettings {
   }
   configure(value: AiSettingsUpdate): void {
     if (this.error) throw new Error(this.error);
-    const patch=object(value), allowed=['enabled','classificationEnabled','diagnosticsEnabled','discoveryEnabled','matchingEnabled','provider','model','customProtocol','customBaseUrl','qwenWorkspaceId','dailyCallLimit','consentVersion','apiKey','deleteApiKey'];
+    const patch=object(value), allowed=['enabled','classificationEnabled','diagnosticsEnabled','discoveryEnabled','matchingEnabled','assessmentEnabled','provider','model','customProtocol','customBaseUrl','qwenWorkspaceId','dailyCallLimit','consentVersion','apiKey','deleteApiKey'];
     if (Object.keys(patch).some(k=>!allowed.includes(k))) throw new Error('AI 设置包含未知字段');
     const next={...this.settings};
-    for (const key of ['enabled','classificationEnabled','diagnosticsEnabled','discoveryEnabled','matchingEnabled'] as const) if (patch[key] !== undefined) { if (typeof patch[key] !== 'boolean') throw new Error('AI 开关格式无效'); next[key]=patch[key]; }
+    for (const key of ['enabled','classificationEnabled','diagnosticsEnabled','discoveryEnabled','matchingEnabled','assessmentEnabled'] as const) if (patch[key] !== undefined) { if (typeof patch[key] !== 'boolean') throw new Error('AI 开关格式无效'); next[key]=patch[key]; }
     if (patch.provider !== undefined) {
       if (!isAiProvider(patch.provider)) throw new Error('AI 服务商无效');
       if (next.provider !== patch.provider) next.model=AI_PROVIDERS.find(p=>p.id===patch.provider)!.defaultModel;
@@ -120,14 +120,15 @@ export class AiSettings {
       next.consentDiagnostics ||= next.diagnosticsEnabled;
       next.consentDiscovery ||= next.discoveryEnabled;
       next.consentMatching ||= next.matchingEnabled;
+      next.consentAssessment ||= next.assessmentEnabled;
     }
-    if (next.enabled && (next.consentVersion !== AI_CONSENT_VERSION || (next.classificationEnabled&&!next.consentClassification) || (next.diagnosticsEnabled&&!next.consentDiagnostics) || (next.discoveryEnabled&&!next.consentDiscovery) || (next.matchingEnabled&&!next.consentMatching))) throw new Error('请先同意所选范围的 AI 数据说明');
+    if (next.enabled && (next.consentVersion !== AI_CONSENT_VERSION || (next.classificationEnabled&&!next.consentClassification) || (next.diagnosticsEnabled&&!next.consentDiagnostics) || (next.discoveryEnabled&&!next.consentDiscovery) || (next.matchingEnabled&&!next.consentMatching) || (next.assessmentEnabled&&!next.consentAssessment))) throw new Error('请先同意所选范围的 AI 数据说明');
     const credentials={...this.credentials};let changed=false;
     if (next.customBaseUrl !== this.settings.customBaseUrl || next.customProtocol !== this.settings.customProtocol) {
       delete credentials.custom; changed=true;
-      next.consentClassification=false; next.consentDiagnostics=false; next.consentDiscovery=false; next.consentMatching=false;
+      next.consentClassification=false; next.consentDiagnostics=false; next.consentDiscovery=false; next.consentMatching=false; next.consentAssessment=false;
       if (next.provider === 'custom' && next.enabled && patch.consentVersion !== AI_CONSENT_VERSION) throw new Error('更换自定义接收方后请重新同意 AI 数据说明');
-      if (patch.consentVersion === AI_CONSENT_VERSION) { next.consentClassification=next.classificationEnabled; next.consentDiagnostics=next.diagnosticsEnabled; next.consentDiscovery=next.discoveryEnabled; next.consentMatching=next.matchingEnabled; }
+      if (patch.consentVersion === AI_CONSENT_VERSION) { next.consentClassification=next.classificationEnabled; next.consentDiagnostics=next.diagnosticsEnabled; next.consentDiscovery=next.discoveryEnabled; next.consentMatching=next.matchingEnabled; next.consentAssessment=next.assessmentEnabled; }
     }
     if (next.provider === 'custom' && this.settings.provider !== 'custom' && next.enabled && patch.consentVersion !== AI_CONSENT_VERSION) throw new Error('切换到自定义服务商后请重新同意 AI 数据说明');
     if (next.provider === 'custom' && (!next.customBaseUrl || !validModel(next.model,'custom'))) throw new Error('请填写自定义 API 地址与模型名称');

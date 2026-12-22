@@ -65,6 +65,14 @@ function cleanQuery(value:any):AssetQuery {const result:AssetQuery={};if(!value|
 function localCategory(value:any):AssetRecord['localCategory'] {if(value.kind==='unity-project')return '工程';const inferred=inferLocalCategory(value.name,cleanLocalNameHints(value.localNameHints));return inferred!=='未分类'?inferred:normalizeCategory(value.localCategory)??'未分类'}
 function recycledAt(value:unknown):string|undefined{return typeof value==='string'&&value.length<=100&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():undefined}
 function cleanEvidence(value:unknown):AvatarEvidence[]{return Array.isArray(value)?value.slice(0,100).filter(entry=>entry&&typeof entry.avatar==='string'&&['filename','archive-entry','manual'].includes(entry.basis)).map(entry=>({avatar:entry.avatar.slice(0,500),basis:entry.basis,files:cleanStrings(entry.files,80)})):[]}
+export function linkedProductUrl(raw:string):string{
+  const url=new URL(sourceUrl(raw));
+  const id=boothProductId(raw);
+  if(id&&/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?items\/\d+\/?$/i.test(url.pathname))return 'https://booth.pm/ja/items/'+id;
+  const item=url.searchParams.getAll('id');
+  if(!url.port&&/^(?:www\.)?goofish\.com$/.test(url.hostname)&&url.pathname==='/item'&&item.length===1&&/^\d{1,24}$/.test(item[0]))return 'https://www.goofish.com/item?id='+item[0];
+  throw Error('请使用 BOOTH 或闲鱼的商品详情链接。');
+}
 function manualInfo(value:any):ManualInfo {
   if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('标注格式无效。');
   const result:ManualInfo={};
@@ -76,6 +84,14 @@ function manualInfo(value:any):ManualInfo {
   if('projectStatus' in value){if(!['制作中','已完成'].includes(value.projectStatus))throw new Error('工程状态无效。');result.projectStatus=value.projectStatus}
   if('coverFile' in value){if(typeof value.coverFile!=='string'||(value.coverFile&&path.basename(value.coverFile)!==value.coverFile))throw new Error('封面路径无效。');result.coverFile=value.coverFile}
   if('sourceUrl' in value)result.sourceUrl=sourceUrl(value.sourceUrl);
+  if('linkedProducts' in value){
+    if(!Array.isArray(value.linkedProducts)||value.linkedProducts.length>30)throw Error('每张卡最多关联 30 件商品。');
+    result.linkedProducts=value.linkedProducts.map((item:any)=>{
+      const url=linkedProductUrl(item?.url);
+      if(typeof item.title!=='string'||!item.title.trim())throw Error('关联商品名称无效。');
+      return {url,title:item.title.slice(0,260),...(typeof item.author==='string'?{author:item.author.slice(0,100)}:{})};
+    });
+  }
   if('matchingMode' in value){if(!['auto','manual'].includes(value.matchingMode))throw new Error('匹配方式无效。');result.matchingMode=value.matchingMode}
   return result;
 }
@@ -91,6 +107,7 @@ function onlineInfo(value:any):OnlineInfo {
   if(Array.isArray(value?.avatars))online.avatars=cleanStrings(value.avatars);
   if(typeof value?.rematchRequested==='boolean')online.rematchRequested=value.rematchRequested;
   if(typeof value?.confirmedSource==='boolean')online.confirmedSource=value.confirmedSource;
+  if(Array.isArray(value?.pendingProductIds))online.pendingProductIds=cleanStrings(value.pendingProductIds,3).filter(id=>/^[1-9]\d{5,8}$/.test(id));
   if(Array.isArray(value?.rejectedUrls))online.rejectedUrls=cleanStrings(value.rejectedUrls,100);
   const evidence=value?.matchEvidence;if(evidence&&['filename-id','readme-link','name-search','child-package','manual','known-source','booth-download'].includes(evidence.method)&&typeof evidence.ruleVersion==='string'&&typeof evidence.recordedAt==='string')online.matchEvidence={method:evidence.method,signals:cleanStrings(evidence.signals,20),ruleVersion:evidence.ruleVersion.slice(0,100),recordedAt:evidence.recordedAt.slice(0,100)};
   if(Array.isArray(value?.candidates))online.candidates=value.candidates.slice(0,10).filter((candidate:any)=>typeof candidate?.url==='string'&&typeof candidate?.title==='string').map((candidate:any)=>({url:candidate.url.slice(0,2000),title:candidate.title.slice(0,500),titleAliases:Array.isArray(candidate.titleAliases)?cleanStrings(candidate.titleAliases,20):undefined,author:typeof candidate.author==='string'?candidate.author.slice(0,500):undefined,authorAliases:Array.isArray(candidate.authorAliases)?cleanStrings(candidate.authorAliases,20):undefined,category:normalizeCategory(candidate.category),categoryEvidence:cleanCategoryEvidence(candidate.categoryEvidence,candidate.url),coverUrl:typeof candidate.coverUrl==='string'?candidate.coverUrl.slice(0,2000):undefined,coverFile:candidateCoverFile(candidate.coverFile),reason:typeof candidate.reason==='string'?candidate.reason.slice(0,1000):undefined}));
@@ -171,6 +188,23 @@ export class Store {
     if(typeof hidden!=='boolean')throw new Error('隐藏状态无效。');
     const members=this.selectedRawIds(ids);if(members.length>10000)throw new Error('一次最多处理 10000 个本地文件，请分批操作。');
     this.updateManual(members,{hidden});
+  }
+  setLinkedProduct(id:string,input:string,add:boolean){
+    const card=this.get(id);
+    if(!card||card.kind==='unity-project'||typeof add!=='boolean')throw Error('请选择素材。');
+    const url=linkedProductUrl(input);
+    const matches=(raw:string)=>{try{return linkedProductUrl(raw)===url}catch{return false}};
+    const list=card.manual.linkedProducts??[];
+    if(add){
+      if(card.online.url&&matches(card.online.url))throw Error('该链接已经是主商品。');
+      if(list.some(p=>p.url===url))return;
+      const candidate=card.online.candidates?.find(p=>matches(p.url));
+      if(card.online.rejectedUrls?.some(matches))throw Error('请先恢复已排除的商品。');
+      const title=candidate?.title||(boothProductId(url)?'BOOTH #'+boothProductId(url):'闲鱼 #'+new URL(url).searchParams.get('id'));
+      this.updateManual(this.selectedRawIds([id]),{linkedProducts:[...list,{url,title,author:candidate?.author}]});
+    }else{
+      this.updateManual(this.selectedRawIds([id]),{linkedProducts:list.filter(p=>p.url!==url)});
+    }
   }
   requestRematch(ids:string[]):void {
     const records=[...new Set(cleanStrings(ids,10000).flatMap(id=>{const card=this.get(id);if(!card||card.kind==='unity-project')throw new Error('请选择有效的素材。');return card.members?.map(member=>member.id)||[card.id]}))].map(id=>this.getRaw(id)!);

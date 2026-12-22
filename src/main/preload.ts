@@ -29,6 +29,8 @@ const api:LibraryAPI={
  reveal:(id,memberPath)=>invoke('reveal',id,memberPath),copyPath:(id,memberPath)=>invoke('copyPath',id,memberPath),openSource:id=>invoke('openSource',id),
  files:id=>invoke('files',id),setCover:id=>invoke('setCover',id),enrich:(ids,retry)=>invoke('enrich',ids,retry),
  pauseEnrichment:()=>invoke('pauseEnrichment'),resumeEnrichment:()=>invoke('resumeEnrichment'),
+ setLinkedProduct:(id,url,add)=>invoke('setLinkedProduct',id,url,add),
+ openLinkedProduct:(id,url)=>invoke('openLinkedProduct',id,url),
  linkSource:(id,url)=>invoke('linkSource',id,url),acceptCandidate:(id,url)=>invoke('acceptCandidate',id,url),
  undoSource:token=>invoke('undoSource',token),searchBooth:(id,query)=>invoke('searchBooth',id,query),
  boothState:()=>invoke('boothState'),openBooth:tab=>invoke('openBooth',tab),chooseBoothDownloadDir:()=>invoke('chooseBoothDownloadDir'),revealBoothDownload:id=>invoke('revealBoothDownload',id),cancelBoothDownload:id=>invoke('cancelBoothDownload',id),retryBoothImport:id=>invoke('retryBoothImport',id),clearBoothSession:()=>invoke('clearBoothSession'),

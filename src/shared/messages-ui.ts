@@ -845,6 +845,15 @@ export const UI_MESSAGES: Record<string, readonly [string, string]> = {
     "Product source",
     "商品の出典"
   ],
+  "保留主商品和封面": ["Keep the primary product and cover", "メイン商品と表紙を保持"],
+  "已关联": ["Linked", "関連付け済み"],
+  "关联商品": ["Linked products", "関連商品"],
+  "加入关联商品": ["Link as extra", "関連商品に追加"],
+  "AI 核对商品详情 · 将过滤后的素材名称、店铺和公开商品摘要发给 AI，帮助辨认特典和套装。每次核对占用一次额度，图片只在本机比较。": ["AI listing review uses filtered names, shop names and public listing excerpts. Each review uses one call. Images stay on this computer.", "AI が素材名、店舗名、公開商品説明の抜粋を照合します。1 回の照合で 1 回分を消費します。画像は端末内だけで比較します。"],
+  "编号待核对": ["Check item number", "商品番号を確認"],
+  "填入": ["Use link", "入力"],
+  "添加": ["Add", "追加"],
+  "BOOTH 或闲鱼商品网址": ["BOOTH or Xianyu URL", "BOOTH または閑魚の商品 URL"],
   "商品来源已确认": [
     "Product source confirmed",
     "商品の出典を確認しました"

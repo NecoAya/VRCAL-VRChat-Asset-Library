@@ -19,6 +19,7 @@ export interface AiSettingsUpdate {
   diagnosticsEnabled?: boolean;
   discoveryEnabled?: boolean;
   matchingEnabled?: boolean;
+  assessmentEnabled?: boolean;
   provider?: AiProviderId;
   model?: string;
   customProtocol?: AiCustomProtocol;
@@ -36,6 +37,7 @@ export interface AiPublicState {
   diagnosticsEnabled: boolean;
   discoveryEnabled: boolean;
   matchingEnabled: boolean;
+  assessmentEnabled?: boolean;
   matchingNotice?: string;
   provider: AiProviderId;
   model: string;

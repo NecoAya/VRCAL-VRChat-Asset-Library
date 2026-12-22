@@ -22,8 +22,10 @@ export interface OnlineInfo {
   classificationCheckedVersion?:string;
   classificationPending?:boolean;
   matchingCheckedVersion?:string;
+  pendingProductIds?:string[];
 }
-export interface ManualInfo { hidden?:boolean; title?:string; category?:Category; tags?:string[]; avatars?:string[]; favorite?:boolean; notes?:string; coverFile?:string; projectStatus?:'制作中'|'已完成'; relatedIds?:string[];sourceUrl?:string;matchingMode?:'auto'|'manual' }
+export interface LinkedProduct {url:string;title:string;author?:string}
+export interface ManualInfo { linkedProducts?:LinkedProduct[]; hidden?:boolean; title?:string; category?:Category; tags?:string[]; avatars?:string[]; favorite?:boolean; notes?:string; coverFile?:string; projectStatus?:'制作中'|'已完成'; relatedIds?:string[];sourceUrl?:string;matchingMode?:'auto'|'manual' }
 export interface LocalMember {id:string;path:string;name:string;kind:AssetKind;missing:boolean;manual?:ManualInfo;version?:string;mtimeMs?:number}
 export interface AvatarEvidence {avatar:string;files:string[];basis:'filename'|'archive-entry'|'manual'}
 export interface PackageIdentity {author:string;title:string}
@@ -158,6 +160,8 @@ export interface LibraryAPI {
   reveal(id:string,memberPath?:string):Promise<void>; copyPath(id:string,memberPath?:string):Promise<void>; openSource(id:string):Promise<void>;
   files(id:string):Promise<FileListing>; setCover(id:string):Promise<boolean>;
   enrich(ids?:string[],retry?:boolean):Promise<void>; pauseEnrichment():Promise<void>; resumeEnrichment():Promise<void>;
+  setLinkedProduct(id:string,url:string,add:boolean):Promise<void>;
+  openLinkedProduct(id:string,url:string):Promise<void>;
   linkSource(id:string,url:string):Promise<void>; acceptCandidate(id:string,url:string):Promise<void>;
   undoSource(token:string):Promise<boolean>;searchBooth(id:string,query:string):Promise<void>;
   boothState():Promise<BoothState>;openBooth(tab:BoothTab):Promise<void>;

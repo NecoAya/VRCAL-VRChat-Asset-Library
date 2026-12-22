@@ -90,6 +90,8 @@ function aggregate(records:AssetRecord[]):AssetRecord {
   const annotationOrder=outer?[...sorted].sort((a,b)=>a.path.length-b.path.length):[...sorted].reverse();
   for(const record of annotationOrder)Object.assign(manual,record.manual);
   for(const key of ['tags','avatars','relatedIds'] as const)if(records.some(record=>record.manual[key]!==undefined))manual[key]=unique(records.flatMap(record=>record.manual[key]??[]));
+  const linked=new Map(records.flatMap(record=>(record.manual.linkedProducts??[]).map(p=>[p.url,p] as const)));
+  if(linked.size)manual.linkedProducts=[...linked.values()];
   if(records.some(record=>record.manual.favorite!==undefined))manual.favorite=records.some(record=>record.manual.favorite);
   if(records.some(record=>record.manual.matchingMode==='manual'))manual.matchingMode='manual';
   const evidence=mergeEvidence(records),members:LocalMember[]=sorted.map(({id,path,name,kind,missing,manual,mtimeMs})=>({id,path,name,kind,missing,manual:{...manual},version:fileVersion(name),mtimeMs}));

@@ -1,3 +1,6 @@
+import {reviewNumbers,marketRoute} from './deep-match';
+import {coverComparator} from './cover-match';
+import {nativeImage as coverNativeImage} from 'electron';
 import {XianyuWorkspace,prepareXianyuSessionMigration} from './xianyu';
 import {LinkInboxStore} from './link-inbox-store';
 import {LinkInboxMonitor} from './link-inbox-monitor';
@@ -165,7 +168,7 @@ function setupServices(){
  proxy=new ProxyMonitor({resolveProxy:url=>session.defaultSession.resolveProxy(url),fetch:(url,init)=>net.fetch(url,init),onChange:changed});
  proxy.setEnabled(store.settings().onlineEnabled && !process.env.VRC_LIBRARY_NO_NETWORK);
  const catalog=matchingCatalog(store);
- queue=new EnrichmentQueue({dataDir,roots:protectedRoots,concurrency:()=>store.settings().downloadConcurrency||3,canonicalId:id=>store.get(id)?.id,all:catalog.all,get:catalog.get,updateOnline:(id,patch)=>{if(!closing){catalog.updateOnline(id,patch);changed()}},fetch:createPublicPageFetch(net),matchingQueries:(asset,signal)=>aiService.matchingQueries(asset,signal),resolveProxy:url=>session.defaultSession.resolveProxy(url),onProgress:progress=>{proxy.observeTransfer(progress);emit({type:'queue',progress})},onChange:changed});
+ queue=new EnrichmentQueue({dataDir,roots:protectedRoots,concurrency:()=>store.settings().downloadConcurrency||3,canonicalId:id=>store.get(id)?.id,all:catalog.all,get:catalog.get,updateOnline:(id,patch)=>{if(!closing){catalog.updateOnline(id,patch);changed()}},fetch:createPublicPageFetch(net),matchingQueries:(asset,signal)=>aiService.matchingQueries(asset,signal),assessCandidates:(asset,items,signal)=>aiService.assessCandidates(asset,items,signal),compareCovers:coverComparator(dataDir,buf=>coverNativeImage.createFromBuffer(buf)),resolveProxy:url=>session.defaultSession.resolveProxy(url),onProgress:progress=>{proxy.observeTransfer(progress);emit({type:'queue',progress})},onChange:changed});
  preview=new ProductPreview({parent:()=>window,getTheme:()=>store.settings().theme||'nasa',getLanguage:()=>store.settings().language,validate:(id,url)=>{if(!store.settings().onlineEnabled)throw new Error('请先开启联网后预览商品网页。');const item=getAsset(id),candidate=item.online.candidates?.find(c=>c.url===url);if(!candidate&&item.online.url!==url)throw new Error('只能预览当前候选或已登记商品来源。');return {title:candidate?.title||item.online.title||item.name,canConfirm:!!candidate};},accept:confirmCandidate});
  booth=new BoothWorkspace({parent:()=>window,getTheme:()=>store.settings().theme||'nasa',getLanguage:()=>store.settings().language,dataDir,roots:protectedRoots,getDownloadDir:()=>store.settings().boothDownloadDir,canNetwork:()=>!closing&&!migrating&&store.settings().onlineEnabled&&!process.env.VRC_LIBRARY_NO_NETWORK,validateAsset:id=>{const item=getAsset(id);if(item.kind==='unity-project')throw new Error('请选择素材后搜索商品。');return {title:item.manual.title||item.name}},applyProduct:(id,url)=>changeSource(id,url,false),onChanged:changed,onDownloaded:async(file,sourceItem)=>{
   if(closing||migrating)throw new Error('资料库正在关闭或迁移；文件已保存，可稍后重试导入。');
@@ -379,6 +382,15 @@ function registerHandlers(){
  handle('loadCandidateCovers',async(ids:unknown)=>{if(!store.settings().onlineEnabled)throw new Error('请先开启联网补全。');await queue.enqueueCandidateCovers(expandedIds(ids))});
  handle('pauseEnrichment',()=>queue.pause());handle('resumeEnrichment',async()=>{if(!store.settings().onlineEnabled)throw new Error('请先开启联网补全。');await booth.restoreDownloadAssociations();await queue.enqueue();await queue.resume()});
  handle('linkSource',(id:string,url:string)=>changeSource(id,url,false));
+ handle('setLinkedProduct',(id:string,url:string,add:boolean)=>{store.setLinkedProduct(id,url,add);changed()});
+ handle('openLinkedProduct',async(id:string,url:string)=>{
+  if(!store.settings().onlineEnabled||process.env.VRC_LIBRARY_NO_NETWORK)throw Error('请先开启联网。');
+  const asset=getAsset(id);
+  const pending=asset.online.pendingProductIds?.some(item=>/^[1-9]\d{5,8}$/.test(item)&&url==='https://booth.pm/ja/items/'+item);
+  const entry=pending?{url}:asset.manual.linkedProducts?.find(p=>p.url===url);
+  if(!entry)throw Error('请从关联商品中选择。');
+  await shell.openExternal(entry.url);
+ });
  handle('acceptCandidate',confirmCandidate);
  handle('undoSource',(token:string)=>editSource(async()=>{if(typeof token!=='string'||token.length>100)throw new Error('撤回记录无效。');const ids=store.sourceUndoIds(token);if(!ids)throw new Error('最近的来源确认已变化，请刷新后重试。');queue.exclude(ids);const restored=store.undoSource(token);if(restored){try{if(!store.settings().onlineEnabled||process.env.VRC_LIBRARY_NO_NETWORK)queue.pause();for(const id of new Set(ids.map(id=>store.get(id)?.id).filter((id):id is string=>!!id))){const asset=matchingAsset(id);if(asset?.online.status==='pending'&&asset.manual.sourceUrl)await queue.acceptCandidate(id,asset.manual.sourceUrl,true)}}finally{changed()}}return restored}));
  handle('searchBooth',async(id:string,query:string)=>{getAsset(id);if(typeof query!=='string'||!query.trim()||query.length>300)throw new Error('请输入 1 至 300 字的搜索词。');const ids=extractBoothIds(query),term=/^(?:https:\/\/|\d{1,12}$)/i.test(query.trim())?query.trim():ids.length===1?ids[0]:searchClue(query).query;await booth.open({tab:'search',assetId:id,query:term||query.trim()})});
@@ -402,7 +414,10 @@ function registerHandlers(){
  handle('forceRematch',async(input:unknown)=>{const ids=expandedIds(input);for(const id of ids)if(getRawAsset(id).kind==='unity-project')throw new Error('工程不参与商品匹配。');queue.exclude(ids);store.requestRematch(ids);changed();
    if(store.settings().onlineEnabled&&!process.env.VRC_LIBRARY_NO_NETWORK){
      const ai=await aiService.getState();
-     const packages=ids.filter(id=>getRawAsset(id).packageEvidence?.products.length||(ai.enabled&&ai.matchingEnabled&&ai.keyConfigured));
+     const packages=ids.filter(id=>{
+       const item=getRawAsset(id);
+       return item.packageEvidence?.products.length||reviewNumbers(item).length||marketRoute(item)==='xianyu'||!!item.previewFile||!!item.manual.coverFile||(ai.enabled&&ai.matchingEnabled&&ai.keyConfigured);
+     });
      if(packages.length)await queue.enqueue(packages,true);
    }
  });

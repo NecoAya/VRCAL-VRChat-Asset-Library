@@ -12,7 +12,7 @@ export const MATCHING_PROMPT = [
 ].join('\n');
 
 export type MatchingClues={filename?:string;shop?:string;item?:string};
-function clean(raw:string|undefined){
+export function clean(raw:string|undefined){
   if(typeof raw!=='string'||!raw||raw.length>120||/[\\/:@\r\n\0]/.test(raw))return;
   const text=raw.normalize('NFKC').replace(/\.(?:unitypackage|zip|7z|rar|fbx|obj|blend|vrm)$/i,'')
     .replace(/(?:^|[ _-])(?:ver\.?|v)\s*\d+(?:\.\d+){1,4}$/i,'').replace(/[_\s]+/g,' ').trim();
@@ -22,6 +22,7 @@ function clean(raw:string|undefined){
 }
 export function matchingClues(asset:AssetRecord):MatchingClues|undefined{
   const ev=asset.packageEvidence;
+  if(/闲鱼|閑魚|闲魚|咸鱼版|\b(?:goofish|xianyu)\b/i.test(asset.name))return;
   if(asset.kind==='unity-project'||asset.manual.hidden||asset.manual.matchingMode==='manual'||asset.missing||
     ev?.marketplace||ev?.projectBackup||ev?.mixed||(ev?.products.length??0)>1)return;
   const pair=ev?.products[0],item=clean(pair?.title),shop=clean(pair?.author),filename=clean(asset.name);

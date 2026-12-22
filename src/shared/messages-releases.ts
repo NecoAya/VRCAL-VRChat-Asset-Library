@@ -1,4 +1,8 @@
 export const RELEASE_MESSAGES: Record<string, readonly [string,string]> = {
+ "一张卡可以关联多件商品":["Link multiple products on one card", "1 枚のカードに複数の商品を登録"],
+ "在「匹配确认」选择「加入关联商品」，套装、特典和单品都能保留。也可以在素材详情粘贴链接。":["Add extra products from Match review or paste a link in the details.", "照合画面や詳細画面から商品を追加できます。"],
+ "用商品说明、子文件夹编号和适配角色核对候选。封面在本机比较，闲鱼包单独处理。":["Check bundle contents, item IDs, avatars and local covers. Handle Xianyu separately.", "特典・商品番号・対応アバター・表紙画像で照合し、閑魚は別に扱います。"],
+ "在 AI 增强匹配中可单独开启「AI 核对商品详情」。AI 只推荐候选，最终由你选择。":["Enable optional AI listing review in AI match assist. You confirm each link.", "AI による商品説明の照合は任意です。リンクは手動で確定します。"],
  '找不到原商品时，试试 AI 补搜':['Try AI when regular lookup falls short','商品が見つからないときの AI 追加検索'],
  '在「匹配确认」打开 AI 增强匹配，选择服务商，填入或沿用已有密钥并保存。':['Open AI match assist in Match review. Select a provider, enter or reuse a key and save.','照合画面で AI 補助を開き、サービスとキーを設定して保存します。'],
  '普通搜索没有可靠结果时，AI 可补充两组检索词。查看真实 BOOTH 候选后再选定商品。':['If regular search is inconclusive, AI can add two queries. Review the actual BOOTH listings before linking.','通常検索で特定できなければ AI が最大 2 件の検索語を提案します。BOOTH の商品を確認して選べます。'],

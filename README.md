@@ -4,7 +4,7 @@
 
 下载了一件衣服，只记得是上周买的、适配 Airi，忘了文件名？把素材文件夹拖进 VRCAL，就能按封面、角色、标签和入库时间找回来。找到后可以直接打开文件夹、预览模型，或导入 Unity 工程。
 
-**Windows x64**　·　[正式版 1.4.3](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.3)　·　[体验新版 1.5.0-preview.3](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.5.0-preview.3)　·　[更新记录](CHANGELOG.md)
+**Windows x64**　·　[正式版 1.4.3](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.4.3)　·　[体验新版 1.5.0-preview.4](https://github.com/NecoAya/VRCAL-VRChat-Asset-Library/releases/tag/v1.5.0-preview.4)　·　[更新记录](CHANGELOG.md)
 
 [简体中文指南](docs/USER_GUIDE.md)　·　[English](docs/QUICK_START.en.md)　·　[日本語](docs/QUICK_START.ja.md)
 
@@ -16,6 +16,10 @@
 4. 点卡片看详情，右键可 **打开所在文件夹** 或 **3D 预览**。在预览版按 **F1**，输入“封面”“解压”等关键词就能查步骤。
 
 日常使用推荐正式版。单文件正式版可在应用内检查更新，目录版请下载新版到新文件夹。试用预览版前，请先到 **设置与备份** 导出备份，关闭旧版再启动新版。预览版单独下载。
+
+## 一张卡关联多件商品
+
+在「匹配确认」选择「加入关联商品」，套装、特典和单品都能保留。也可以在素材详情粘贴链接。 用商品说明、子文件夹编号和适配角色核对候选。封面在本机比较，闲鱼包单独处理。 在 AI 增强匹配中可单独开启「AI 核对商品详情」。AI 只推荐候选，最终由你选择。
 
 ## 找不到原商品时，再试一次 AI 补搜
 
@@ -30,7 +34,7 @@
 - **只看最近入库的压缩包**。搜“礼裙”，点 **筛选 → 近 7 天入库**，文件类型选 **压缩包**，在排除关键词里填“旧版 试用”。常用条件可以保存成智能视图。
 - **挑一件适合角色的衣服**。勾选 2 到 4 件，点 **对比素材**。对照本地文件适配的角色和商品页列出的角色，想快速看区别就勾选 **只看不同项**。
 
-[看图跟做](docs/FIND_AND_COMPARE.zh-CN.md)　·　[本次更新详情](docs/RELEASE_1.5.0-preview.3.zh-CN.md)
+[看图跟做](docs/FIND_AND_COMPARE.zh-CN.md)　·　[本次更新详情](docs/RELEASE_1.5.0-preview.4.zh-CN.md)
 
 ![在更多筛选中选择近 7 天入库、压缩包并排除旧版和试用](docs/images/library-filters.png)
 

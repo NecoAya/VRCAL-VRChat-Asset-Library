@@ -1,3 +1,5 @@
+import {detailEvidence,marketRoute,reviewContext,reviewNumbers,type Detailed,type Assessment} from './deep-match';
+import {localReviewImage} from '../shared/local-review-image';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
@@ -24,6 +26,8 @@ export interface QueueDependencies {
   /** Resolve the actual Electron session route for a public BOOTH request. */
   resolveProxy?:(url:string)=>Promise<string>;
   /** Optional keyword planning. The model cannot supply item IDs, links or metadata. */
+  assessCandidates?:(a:AssetRecord,candidates:Detailed[],signal:AbortSignal)=>Promise<Assessment['picks']>;
+  compareCovers?:(local:string,remote:string)=>Promise<number>;
   matchingQueries?:(asset:AssetRecord,signal:AbortSignal)=>Promise<string[]>;
   concurrency?:()=>number;
   canonicalId?:(id:string)=>string|undefined;
@@ -631,11 +635,12 @@ export class EnrichmentQueue {
       else{this.update(ctx,{url:changedItem?source:product.url,confirmedSource:false,matchEvidence:this.evidence(asset,product,method,false)});await this.showReview(ctx,[{...product,reason:changedItem?'网址跳转到了另一商品编号，需要重新确认':this.reviewReason(asset,product)}],'来源已读取，确认后应用封面与标签');}return;
     }
     const inspected=asset.packageEvidence;
-    if(inspected?.marketplace==='xianyu'){
-      this.update(ctx,{status:'review',matchingCheckedVersion:MATCH_RULE_VERSION,candidates:[],message:'包内有闲鱼标识。可以用闲鱼搜索核对，也可以直接粘贴商品链接。'});
+    if(marketRoute(asset)==='xianyu'){
+      this.update(ctx,{status:'review',matchingCheckedVersion:MATCH_RULE_VERSION,candidates:[],message:'识别到闲鱼来源。可以用闲鱼搜索核对，也可以直接粘贴商品链接。'});
       return;
     }
     const identities=inspected?.products??[];
+    const {mixed}=reviewContext(asset),extraIds=reviewNumbers(asset);
     const agrees=(p:ProductCandidate)=>identities.some(h=>packageAgrees(h,p));
     const primaryIds=extractBoothIds(asset.name),localNames=(asset.localNameHints||[]).filter(name=>!/[\\/]/.test(name)).slice(0,20),childIds=unique(localNames.flatMap(extractBoothIds));
     const multiplePrimaryIds=primaryIds.length>1,multipleChildIds=!primaryIds.length&&childIds.length>1;
@@ -654,8 +659,9 @@ export class EnrichmentQueue {
     const key=(url:string)=>boothItem(url)||url;
     const ranked=()=>[...products.values()].filter(product=>!this.rejected(asset.id,product.url)).map(p=>({p,score:score(p)})).sort((a,b)=>b.score-a.score);
     const automatic=()=>{
-      if(inspected?.mixed)return;
+      if(mixed||extraIds.length)return;
       const list=ranked();
+      if(list[0]&&detailEvidence(asset,list[0].p).review)return;
       // A base avatar, credit or a different edition cannot override the package author.
       if(identities.length&&(!list[0]||!agrees(list[0].p)||list[0].score<.95))return;
       if(identities.length&&primaryIds.length&&!primaryIds.includes(boothItem(list[0].p.url)||''))return;
@@ -666,7 +672,7 @@ export class EnrichmentQueue {
     const read=async(url:string)=>{const id=key(url);if(products.has(id)||this.rejected(asset.id,url)){unverified.delete(id);return;}try{const p=await this.product(ctx,url);if(boothItem(url)&&boothItem(url)!==boothItem(p.url))redirected.add(p.url);if(!this.rejected(asset.id,p.url))products.set(key(p.url),p);unverified.delete(id);}catch(error){if(error instanceof QueuePaused||error instanceof UnsafeSource||error instanceof RequestFailure&&(error.code==='blocked'||error.retryAfter!==undefined))throw error;lastError=error;}};
     // Filename IDs precede README credits; locale/shop variants are one item.
     const explicit=new Map<string,string>();
-    for(const id of [...primaryIds,...childIds])if(!explicit.has(id))explicit.set(id,'https://booth.pm/zh-cn/items/'+id);
+    for(const id of [...primaryIds,...extraIds,...childIds])if(!explicit.has(id))explicit.set(id,'https://booth.pm/zh-cn/items/'+id);
     // Credits often point to the avatar or a required tool. Search the package
     // first, and use these item numbers only as a fallback on the public host.
     const credits=new Set<string>();
@@ -679,9 +685,11 @@ export class EnrichmentQueue {
       await read(url);
       const match=automatic();if(match&&primaryIds.length===1&&id===primaryIds[0]){await this.apply(ctx,asset,match,methodFor(match));return;}
     }
+    const pendingProductIds=extraIds.filter(id=>!this.rejected(asset.id,'https://booth.pm/ja/items/'+id)&&(!products.has(id)||redirected.has(products.get(id)!.url)));
+    if(pendingProductIds.length||asset.online.pendingProductIds?.length)this.update(ctx,{pendingProductIds});
     const direct=automatic();if(direct){await this.apply(ctx,asset,direct,methodFor(direct));return;}
     const otherSource=asset.hintUrls.find(url=>{try{return !boothItem(url)&&!!publicHttpsUrl(url);}catch{return false;}});
-    if(!identities.length&&!explicit.size&&otherSource&&!this.rejected(asset.id,otherSource)){const p=await this.product(ctx,otherSource);this.update(ctx,{url:p.url,matchEvidence:this.evidence(asset,p,'readme-link')});await this.showReview(ctx,[{...p,reason:'本地说明中的其他网站来源，请核对'}],'其他网站来源已读取，需要手动确认');return;}
+    if(!mixed&&!identities.length&&!explicit.size&&otherSource&&!this.rejected(asset.id,otherSource)){const p=await this.product(ctx,otherSource);this.update(ctx,{url:p.url,matchEvidence:this.evidence(asset,p,'readme-link')});await this.showReview(ctx,[{...p,reason:'本地说明中的其他网站来源，请核对'}],'其他网站来源已读取，需要手动确认');return;}
     // A dead ID or README dependency does not suppress filename searching.
     const queries=unique([...identities.map(h=>packageQueries(h)[0]),...identities.flatMap(packageQueries),...names.flatMap(searchQueries)]).filter(Boolean).slice(0,3);
     for(const query of queries){
@@ -703,7 +711,7 @@ export class EnrichmentQueue {
     }
     // Only after all deterministic decisions. Never call automatic() on AI results.
     const assisted=new Set<string>();
-    if(this.deps.matchingQueries&&!ambiguousChildren&&!primaryIds.length&&!childIds.length&&
+    if(this.deps.matchingQueries&&!mixed&&!extraIds.length&&!ambiguousChildren&&!primaryIds.length&&!childIds.length&&
       (!lastError||lastError instanceof RequestFailure&&lastError.code==='not-found')&&
       (!otherSource||identities.length)&&!ranked().some(v=>v.score>=.84)){
       this.check(ctx);
@@ -739,10 +747,54 @@ export class EnrichmentQueue {
       }
       lastError=previousError;
     }
-    if(task.correction&&asset.online.status==='review'&&lastError&&!assisted.size)throw lastError;
-    const review=ranked().map(v=>assisted.has(v.p.url)?{...v,score:Math.max(.85,v.score)}:v).sort((a,b)=>b.score-a.score).filter(({p,score})=>score>0||redirected.has(p.url)||primaryIds.includes(boothItem(p.url)||'')||childIds.includes(boothItem(p.url)||'')).slice(0,5).map(({p})=>({...p,reason:assisted.has(p.url)?'AI 补搜 · 请核对店铺、商品和版本':redirected.has(p.url)?'网址跳转到了另一商品编号，需要重新确认':this.reviewReason(asset,p)}));
-    if(review.length){this.update(ctx,{matchEvidence:this.evidence(asset,review[0],methodFor(review[0]))});await this.showReview(ctx,review,multiplePrimaryIds?'文件名包含多个商品编号，请确认具体商品':ambiguousChildren?'文件夹包含不同商品的包名或编号，请核对对应商品':'候选商品已找到，但名称或作者仍需确认');return;}
-    if(!identities.length&&otherSource&&!this.rejected(asset.id,otherSource)){const p=await this.product(ctx,otherSource);this.update(ctx,{url:p.url,matchEvidence:this.evidence(asset,p,'readme-link')});await this.showReview(ctx,[{...p,reason:'本地说明中的其他网站来源，请核对'}],'其他网站来源已读取，需要手动确认');return;}
+    const partial=mixed&&ranked().some(({p})=>!redirected.has(p.url)&&detailEvidence(asset,p).value>=1);
+    if(task.correction&&asset.online.status==='review'&&lastError&&!assisted.size&&!partial)throw lastError;
+    const ordered=ranked().map(({p,score})=>{
+      const moved=redirected.has(p.url);
+      const detail=moved?undefined:detailEvidence(asset,p);
+      const reason=moved?'网址跳转到了另一商品编号，需要重新确认':
+        assisted.has(p.url)?'AI 补搜 · '+(detail?.reason||'请核对店铺、商品和版本'):detail?.reason||this.reviewReason(asset,p);
+      const value=Math.max(score,detail?.value??0,assisted.has(p.url)?.85:0);
+      return {p,score:value,reason,priority:detail?.value??0,moved};
+    }).sort((a,b)=>b.score-a.score);
+    const shortlist=ordered.filter(v=>!v.moved&&boothItem(v.p.url)&&
+      (!identities.length||mixed||v.priority>0||identities.some(h=>sameShop(h,v.p)))).slice(0,6);
+    if(this.deps.assessCandidates&&shortlist.length){
+      this.check(ctx);
+      const picks=await this.deps.assessCandidates(asset,shortlist.map(v=>v.p),ctx.controller.signal).catch(()=>[]);
+      this.check(ctx);
+      for(const [rank,pick] of picks.entries()){
+        const v=shortlist[pick.index];
+        if(!v||this.rejected(asset.id,v.p.url)||v.score<=0)continue;
+        if(!v.priority&&identities.length&&!identities.some(h=>sameShop(h,v.p)))continue;
+        const basis=v.reason.includes('特典')?'套装特典':{identity:'商品相符',component:'可能为其中一件',bonus:'可能为套装特典'}[pick.basis];
+        v.reason=v.reason.includes('特典')?'AI 核对 · '+v.reason:
+          'AI 核对 · '+(v.priority?basis+' · '+v.reason:'可能相关，请核对店铺和版本');
+        v.score=Math.max(v.score,1.04-rank*.01);
+      }
+    }
+    const local=localReviewImage(asset);
+    if(local&&this.deps.compareCovers){
+      for(const v of ordered.filter(v=>!v.moved&&v.p.coverUrl&&v.score>0).slice(0,5)){
+        this.check(ctx);
+        try{
+          const cover=v.p.coverFile||await this.cover(ctx,v.p.coverUrl!);
+          v.p.coverFile=cover;
+          const similarity=await this.deps.compareCovers(local,cover);
+          if(similarity>=.89&&similarity<=1){
+            v.score=Math.max(v.score,1.05);
+            v.reason='本地封面相似 · '+v.reason;
+          }
+        }catch(error){if(error instanceof QueuePaused||error instanceof RequestFailure&&error.code==='blocked')throw error;}
+        this.check(ctx);
+      }
+    }
+    const review=ordered.sort((a,b)=>b.score-a.score)
+      .filter(({p,score,moved})=>!this.rejected(asset.id,p.url)&&(score>0||moved||primaryIds.includes(boothItem(p.url)||'')||childIds.includes(boothItem(p.url)||'')))
+      .slice(0,5).map(({p,reason})=>({...p,reason:multiplePrimaryIds?'文件名含多个商品编号 · '+reason:reason}));
+    if(review.length){this.update(ctx,{matchEvidence:this.evidence(asset,review[0],methodFor(review[0]))});await this.showReview(ctx,review,multiplePrimaryIds?'文件名包含多个商品编号，请确认具体商品':mixed?(lastError?'部分商品需要登录或暂时无法读取，已保留其他候选':'发现多件商品，可分别加入关联商品'):ambiguousChildren?'文件夹包含不同商品的包名或编号，请核对对应商品':'候选商品已找到，但名称或作者仍需确认');return;}
+    if(!mixed&&!identities.length&&otherSource&&!this.rejected(asset.id,otherSource)){const p=await this.product(ctx,otherSource);this.update(ctx,{url:p.url,matchEvidence:this.evidence(asset,p,'readme-link')});await this.showReview(ctx,[{...p,reason:'本地说明中的其他网站来源，请核对'}],'其他网站来源已读取，需要手动确认');return;}
+    if(pendingProductIds.length&&!asset.online.candidates?.length){this.update(ctx,{status:'review',candidates:[],message:'商品编号需要在 BOOTH 打开核对。',matchingCheckedVersion:MATCH_RULE_VERSION});return}
     if(identities.length&&!asset.online.candidates?.length&&!lastError){
       this.update(ctx,{status:'review',matchingCheckedVersion:MATCH_RULE_VERSION,candidates:[],message:inspected?.mixed?'包内有多个商品，请分别核对来源。':'找到了包内作者和名称，暂未找到能确认的商品页。'});
       return;

@@ -14,6 +14,9 @@ export interface ReleaseNote {
 // neither semver sorting nor this list determines the running/latest version.
 // This is bundled documentation and never requires a GitHub request.
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {version:'1.5.0-preview.4',date:'2026-12-23',channel:'preview',title:'一张卡可以关联多件商品',sections:[
+    {kind:'added',items:["在「匹配确认」选择「加入关联商品」，套装、特典和单品都能保留。也可以在素材详情粘贴链接。", "用商品说明、子文件夹编号和适配角色核对候选。封面在本机比较，闲鱼包单独处理。", "在 AI 增强匹配中可单独开启「AI 核对商品详情」。AI 只推荐候选，最终由你选择。"]},
+  ]},
   {version:'1.5.0-preview.3',date:'2026-12-23',channel:'preview',title:'找不到原商品时，试试 AI 补搜',sections:[
     {kind:'added',items:['在「匹配确认」打开 AI 增强匹配，选择服务商，填入或沿用已有密钥并保存。','普通搜索没有可靠结果时，AI 可补充两组检索词。查看真实 BOOTH 候选后再选定商品。']},
     {kind:'improved',items:['AI 增强默认关闭。内置提示词会保留商品版本并尝试日文搜索，调用次数计入每日额度。']},
