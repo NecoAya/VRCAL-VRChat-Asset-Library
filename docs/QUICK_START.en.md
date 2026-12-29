@@ -1,4 +1,4 @@
-# VRCAL 1.5.0-preview.4 · Windows x64
+# VRCAL 1.5.0-preview.5 · Windows x64
 
 ## Keep several products on one card
 
@@ -49,6 +49,14 @@ Enable networking and select **Enrich online**. Under **Match review**, check th
 Use **Hidden materials** to bring hidden items back. Removing a folder under **Asset folders** stops scanning it. Confirming deletion moves original files to the Recycle Bin.
 
 In **Settings & backup**, select a location and choose **Export backup**. Copy original assets and projects separately. Use **Restore backup (merge)** to bring your library records back.
+
+## Missing library.sqlite at startup
+
+- Check the disk first. If you deleted the library, restore the original folder and related database files from the Recycle Bin, then retry. If you moved it, locate the folder containing `library.sqlite`.
+- With an exported `.vrclib.json` or `before-restore-*.json`, choose **Restore backup**, select the file, then choose a parent folder outside drive C and confirm the new path.
+- Without a database or backup, choose **Create empty library** and add your original asset folders again. Scanning cannot recover notes, favorites or manual matches.
+
+Both options create a separate folder. The old location stays untouched. A backup contains library records. Asset files and Unity projects require separate copies.
 
 ## Shortcuts and updates
 

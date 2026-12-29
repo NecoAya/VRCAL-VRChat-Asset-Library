@@ -1,4 +1,7 @@
 export const RELEASE_MESSAGES: Record<string, readonly [string,string]> = {
+ "误删资料库后，可以在启动时恢复":["Recover a missing library at startup", "起動時にライブラリを復元"],
+ "启动时找不到资料库，可先从回收站还原、重新定位，或选择备份恢复到新文件夹。":["Restore the original folder from the Recycle Bin, locate a moved library, or restore a backup to a new folder.", "ごみ箱から元に戻す、移動先を指定する、またはバックアップを新しいフォルダーに復元できます。"],
+ "没有备份时可以新建空库，重新添加素材。旧位置的文件会保留。":["Without a backup, create an empty library and add your assets again. Files at the previous location are kept.", "バックアップがない場合は空のライブラリを作成し、素材を再登録できます。元の場所のファイルは残ります。"],
  "一张卡可以关联多件商品":["Link multiple products on one card", "1 枚のカードに複数の商品を登録"],
  "在「匹配确认」选择「加入关联商品」，套装、特典和单品都能保留。也可以在素材详情粘贴链接。":["Add extra products from Match review or paste a link in the details.", "照合画面や詳細画面から商品を追加できます。"],
  "用商品说明、子文件夹编号和适配角色核对候选。封面在本机比较，闲鱼包单独处理。":["Check bundle contents, item IDs, avatars and local covers. Handle Xianyu separately.", "特典・商品番号・対応アバター・表紙画像で照合し、閑魚は別に扱います。"],

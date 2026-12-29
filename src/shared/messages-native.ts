@@ -1,5 +1,18 @@
 /** Trusted local window chrome only; remote pages, product names and user text are never dictionary keys. */
 export const NATIVE_MESSAGES:Record<string,readonly [string,string]>={
+ "请在旧资料库以外选择保存位置。":["Choose a location outside the old library.", "元のライブラリ以外の保存場所を選んでください。"],
+ "请选择另一个保存位置。":["Choose a different location.", "別の保存場所を選んでください。"],
+ "从备份恢复":["Restore backup", "バックアップから復元"],
+ "新建空库":["Create empty library", "空のライブラリを作成"],
+ "误删后，请先从回收站还原，再重试。有备份可恢复整理记录。新建空库后需要重新添加素材。":["If deleted, restore from the Recycle Bin and retry. A backup can recover your records. An empty library requires adding your assets again.", "誤って削除した場合はごみ箱から戻して再試行してください。バックアップから整理情報を復元できます。空のライブラリには素材の再登録が必要です。"],
+ "资料库已可用，请重试原位置。":["Your library is available. Retry the original location.", "ライブラリが見つかりました。元の場所で再試行してください。"],
+ "选择新资料库的上级文件夹（C 盘以外）":["Choose a parent folder for the new library outside drive C", "新しいライブラリの親フォルダーを選択（C ドライブ以外）"],
+ "备份文件":["Backup file", "バックアップファイル"],
+ "新资料库":["New library", "新しいライブラリ"],
+ "旧位置的文件会保留。确认后将切换到新资料库并重启。":["Existing files will be kept. Confirm to switch to the new library and restart.", "元の場所のファイルは残ります。確認すると新しいライブラリに切り替えて再起動します。"],
+ "将备份中的整理记录恢复到新资料库？":["Restore your records from the backup into a new library?", "バックアップの整理情報を新しいライブラリに復元しますか？"],
+ "新建空库？原来的标签、收藏和匹配记录不会自动恢复。":["Create an empty library? Tags, favorites and matches will not be restored automatically.", "空のライブラリを作成しますか？タグ、お気に入り、照合履歴は自動復元されません。"],
+ "未能切换资料库，请检查文件或另选位置。":["Could not switch libraries. Check the file or choose another location.", "切り替えできませんでした。ファイルを確認するか別の場所を選んでください。"],
  '启动提示已处理，请重新打开应用后再查看。':['This startup prompt has already been handled. Reopen the app to view it again.','起動時の案内はすでに処理されています。もう一度確認するには、アプリを開き直してください。'],
  '商品预览':['Product preview','商品プレビュー'],
  '正在准备预览…':['Preparing preview…','プレビューを準備中…'],

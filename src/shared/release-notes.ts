@@ -14,6 +14,9 @@ export interface ReleaseNote {
 // neither semver sorting nor this list determines the running/latest version.
 // This is bundled documentation and never requires a GitHub request.
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {version:'1.5.0-preview.5',date:'2026-12-29',channel:'preview',title:'误删资料库后，可以在启动时恢复',sections:[
+    {kind:'fixed',items:["启动时找不到资料库，可先从回收站还原、重新定位，或选择备份恢复到新文件夹。", "没有备份时可以新建空库，重新添加素材。旧位置的文件会保留。"]},
+  ]},
   {version:'1.5.0-preview.4',date:'2026-12-23',channel:'preview',title:'一张卡可以关联多件商品',sections:[
     {kind:'added',items:["在「匹配确认」选择「加入关联商品」，套装、特典和单品都能保留。也可以在素材详情粘贴链接。", "用商品说明、子文件夹编号和适配角色核对候选。封面在本机比较，闲鱼包单独处理。", "在 AI 增强匹配中可单独开启「AI 核对商品详情」。AI 只推荐候选，最终由你选择。"]},
   ]},

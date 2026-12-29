@@ -57,7 +57,8 @@ import {smallFile,noLinks,relativeAssetPath,validateProject} from './project-acc
 import {editorVersion} from './unity-editors';
 import {ProxyMonitor} from './proxy';
 import {readLocation,writeLocation,rememberLibraryLocation,prepareSessionData,assertUserStorage,copyLibraryData} from './storage';
-import {probeLibrary,existingLibraryDirectory} from './library-startup';
+import {probeLibrary} from './library-startup';
+import {recoverStartup} from './library-recovery';
 import type {BrowserCookieSnapshot} from './storage';
 import {CATEGORIES,REVIEW_SORTS,THEME_IDS,LANGUAGE_IDS,normalizeTheme,THEME_BACKGROUNDS} from '../shared/contracts';
 import type {AssetRecord,AssetQuery,LibraryEvent,ManualInfo,BoothTab} from '../shared/contracts';
@@ -214,24 +215,23 @@ async function initializeLocation():Promise<boolean>{
  app.relaunch({execPath:process.env.PORTABLE_EXECUTABLE_FILE || app.getPath('exe')});return false;
 }
 async function recoverLibraryLocation():Promise<boolean>{
- const language=uiLanguage(),t=(text:string)=>translate(text,language);
- for(;;){
-  const other=[readLocation(locationFile),readLocation(fallbackLocationFile)].find(record=>record.dataDir&&path.resolve(record.dataDir).toLowerCase()!==dataDir.toLowerCase()&&probeLibrary(record.dataDir,protectedRoots()).ok);
-  const buttons=['重试原位置','重新定位已有资料库',...(other?['使用已找到的资料库']:[]),'退出'];
-  const detail=[t('上次登记的资料库：'),dataDir,t(probeLibrary(dataDir,protectedRoots()).reason||'资料库文件暂时无法读取。'),...(other?[t('另一个位置记录指向已有资料库：'),other.dataDir!]:[]),t('原记录保留。请重试连接磁盘，或选择包含 library.sqlite 的已有资料库。')].join('\n');
-  const answer=await dialog.showMessageBox(localizeDialogOptions({type:'warning',title:'重新定位资料库',message:'无法打开上次使用的资料库',detail,buttons,defaultId:1,cancelId:buttons.length-1,noLink:true},language));
-  let selected:string|undefined;
-  if(answer.response===0){if(probeLibrary(dataDir,protectedRoots()).ok)selected=dataDir;else continue;}
-  else if(answer.response===1){
-   const chosen=await dialog.showOpenDialog(localizeDialogOptions({title:'选择已有资料库文件夹（包含 library.sqlite）',defaultPath:path.dirname(dataDir),properties:['openDirectory']},language));
-   if(chosen.canceled)return false;
-   try{selected=existingLibraryDirectory(chosen.filePaths[0],protectedRoots());}catch(error){await dialog.showMessageBox(localizeDialogOptions({type:'error',title:'重新定位资料库',message:error instanceof Error?error.message:String(error),buttons:['确定']},language));continue;}
-  }else if(other&&answer.response===2)selected=other.dataDir;else return false;
-  // Recheck immediately before recording it. Do not open a Store here: its
-  // constructor creates tables, and Chromium is still using the bootstrap key.
-  if(!selected||!probeLibrary(selected,protectedRoots()).ok)continue;
-  rememberLocation(selected,location.backupDir);app.relaunch({execPath:process.env.PORTABLE_EXECUTABLE_FILE||app.getPath('exe')});return false;
- }
+ const switched=await recoverStartup({
+  previous:{dataDir,backupDir:location.backupDir},alternate:readLocation(fallbackLocationFile),
+  roots:protectedRoots(),language:uiLanguage()
+ },{
+  message:async options=>(await dialog.showMessageBox(options)).response,
+  pick:async options=>{const result=await dialog.showOpenDialog(options);return result.canceled?undefined:result.filePaths[0]},
+  activate:(next,roots)=>{
+   // A stale local pointer takes precedence over the shared one on relaunch.
+   // If it exists, make sure that write succeeds before changing the fallback.
+   if(readLocation(locationFile).dataDir){
+    writeLocation(locationFile,next,roots);
+    if(locationFile!==fallbackLocationFile)try{writeLocation(fallbackLocationFile,next,roots)}catch{/* the portable pointer is active */}
+   }else rememberLocation(next.dataDir,next.backupDir,roots);
+  }
+ });
+ if(switched)app.relaunch({execPath:process.env.PORTABLE_EXECUTABLE_FILE||app.getPath('exe')});
+ return false;
 }
 async function selectBackupLocation():Promise<boolean>{
  const result=await dialog.showOpenDialog(window!,localizeDialogOptions({title:'选择备份保存位置（C盘之外）',defaultPath:store.settings().backupDir || path.dirname(dataDir),properties:['openDirectory','createDirectory']},uiLanguage()));if(result.canceled)return false;

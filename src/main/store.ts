@@ -421,10 +421,17 @@ export class Store {
     if(Buffer.byteLength(serialized)>512*1024*1024)throw new Error('备份超过 512 MB，请减少一次备份的内容。');
     const temporary=assertSafeWrite(destination+'.'+crypto.randomUUID()+'.tmp',this.dataDir,protectedPaths,true);try{fs.writeFileSync(temporary,serialized,{flag:'wx'});assertSafeWrite(destination,this.dataDir,protectedPaths,true);fs.renameSync(temporary,destination)}catch(error){try{fs.unlinkSync(temporary)}catch{}throw error}
   }
-  importData(source:string):void {
+  importData(source:string):void {Store.prepareImport(source).restore(this)}
+  // Startup must know the protected folders before it creates its destination.
+  // Use the same parsed snapshot for preflight and the eventual restore.
+  static prepareImport(source:string) {
     const stat=fs.lstatSync(source);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>512*1024*1024)throw new Error('备份文件无效或超过 512 MB。');const backup=JSON.parse(fs.readFileSync(source,'utf8'));
     if(backup.format!=='vrchat-asset-library'||![1,2].includes(backup.version)||!Array.isArray(backup.assets)||backup.assets.length>100000)throw new Error('这不是可识别的素材库备份。');
     if(backup.version===2){const digest=crypto.createHash('sha256').update(JSON.stringify({settings:backup.settings,assets:backup.assets,collections:backup.collections,tagAliases:backup.tagAliases,recoveryRecords:backup.recoveryRecords,...(backup.downloadPaths!==undefined?{downloadPaths:backup.downloadPaths}:{}),...(backup.cloudCatalog!==undefined?{cloudCatalog:backup.cloudCatalog}:{})})).digest('hex');if(typeof backup.metadataSha256!=='string'||digest!==backup.metadataSha256)throw new Error('备份整理信息校验失败；当前标注和集合保持原样。');}
+    const roots=[...normalizeSourceRoots(backup.settings?.roots),...normalizeSourceRoots(backup.settings?.detachedRoots??[])];
+    return {roots,restore:(store:Store)=>store.applyBackup(backup)};
+  }
+  private applyBackup(backup:any):void {
     const recoveryRecords:RecoveryRecord[]=[];if(backup.version===2&&backup.recoveryRecords!==undefined){if(!Array.isArray(backup.recoveryRecords)||backup.recoveryRecords.length>100000)throw new Error('备份保全记录格式无效。');for(const entry of backup.recoveryRecords){if(!entry||!['asset','collection','tag-alias','settings'].includes(entry.kind)||typeof entry.key!=='string'||entry.key.length>500||typeof entry.record!=='string'||Buffer.byteLength(entry.record)>32*1024*1024||typeof entry.error!=='string'||entry.error.length>2000)throw new Error('备份保全记录格式无效。');recoveryRecords.push({kind:entry.kind,key:entry.key,record:entry.record,error:entry.error});}}
     const incomingCloud=cleanCloudCatalog(backup.cloudCatalog);
     const roots=normalizeSourceRoots(backup.settings?.roots),detachedRoots=normalizeSourceRoots(backup.settings?.detachedRoots??[]),backupScopes=[...roots,...detachedRoots];
